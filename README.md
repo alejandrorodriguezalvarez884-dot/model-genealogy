@@ -28,25 +28,15 @@ y deduce el parentesco, igual que una prueba de ADN.
 
 ## 👪 Los tres parentescos que reconoce
 
-```mermaid
-flowchart LR
-    B(["⚪ Modelo original"])
-    F(["🔵 Fine-tune<br/>el original, reentrenado"])
-    Q(["🟩 Cuantización<br/>el mismo modelo, comprimido"])
-    O(["🔵 Otro fine-tune"])
-    M(["🔶 Merge<br/>mezcla de varios padres"])
-    B --> F
-    B --> O
-    F --> Q
-    F --> M
-    O --> M
-```
+<div align="center">
+  <img src="docs/img/parentescos.svg" alt="Un modelo original da lugar a dos fine-tunes; uno se comprime en una cuantización y los dos se mezclan en un merge" width="820">
+</div>
 
 | | Parentesco | Qué significa |
 |:-:|---|---|
 | 🔵 | **Fine-tune** | Un modelo reentrenado para hacer algo mejor. Tiene un padre. |
 | 🔶 | **Merge** | Una mezcla de dos o tres modelos. Tiene varios padres, y se estima cuánto aporta cada uno. |
-| 🟩 | **Cuantización** | El mismo modelo, comprimido para que ocupe menos. |
+| 🟢 | **Cuantización** | El mismo modelo, comprimido para que ocupe menos. |
 
 ## 📊 En números
 
