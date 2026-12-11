@@ -1,6 +1,6 @@
-"""Vista de presentación: árbol filogenético radial e interactivo, una pestaña por familia.
+"""Showcase view: an interactive radial phylogenetic tree, one tab per family.
 
-El diseño (posiciones) se calcula aquí y es determinista; la página solo dibuja y anima.
+The layout (positions) is computed here and is deterministic; the page only draws and animates.
 """
 
 from __future__ import annotations
@@ -19,15 +19,15 @@ RADIUS, MIN_STEP, KNEE = 330.0, 34.0, 0.004
 
 
 def _stretch(d: float) -> float:
-    """Escala logarítmica: casi todos los fine-tunes están a menos de 0,05 de su padre."""
+    """Log scale: almost every fine-tune is within 0.05 of its parent."""
     return math.log1p(d / KNEE)
 KIND_ORDER = {"finetune": 0, "merge": 1, "quantization": 2, "base": 0}
 
 
 def radial_layout(lin: Lineage) -> dict:
-    """Árbol radial de la componente mayor. El radio crece con la distancia acumulada desde la raíz
-    (longitud de rama = distancia entre pesos); cada nodo cuelga de su padre más cercano y los
-    demás padres de un merge se dibujan como arcos. El resto de componentes van aparte."""
+    """Radial tree of the largest component. Radius grows with the cumulative distance from the root
+    (branch length = weight distance); each node hangs from its nearest parent and the other
+    parents of a merge are drawn as arcs. The remaining components are listed separately."""
     incoming = defaultdict(list)
     for e in lin.edges:
         incoming[e.child].append(e)
@@ -60,7 +60,7 @@ def radial_layout(lin: Lineage) -> dict:
 
     walk(root)
     far = max(cum.values()) or 1.0
-    for d in detached:  # raíces de otra familia unidas solo por un merge: al borde, sin rama
+    for d in detached:  # roots of another family joined only through a merge: near the rim, no branch
         cum[d] = 0.7 * far
         walk(d)
     far = max(cum.values()) or 1.0
@@ -99,7 +99,7 @@ def radial_layout(lin: Lineage) -> dict:
 
 
 def _mix_by_layer(detail: dict) -> list[dict]:
-    """Peso del segundo padre por capa (media de los tensores de cada capa), si el merge lo trae."""
+    """Weight of the second parent per layer (mean over each layer's tensors), when the merge has it."""
     layers = defaultdict(list)
     for key, t in (detail.get("t_by_tensor") or {}).items():
         m = re.match(r"L(\d+)\.", key)
@@ -109,7 +109,7 @@ def _mix_by_layer(detail: dict) -> list[dict]:
 
 
 def dataset(lin: Lineage, name: str, res: dict | None = None, card=None, note: str = "") -> dict:
-    """Todo lo que la página necesita de una familia: diseño, nodos, aristas y cifras."""
+    """Everything the page needs for one family: layout, nodes, edges and headline numbers."""
     lay = radial_layout(lin)
     truth = {r["id"]: r for r in (res or {}).get("rows", [])}
     nodes = {}
@@ -143,7 +143,7 @@ def dataset(lin: Lineage, name: str, res: dict | None = None, card=None, note: s
             "islands": lay["islands"], "nodes": nodes, "edges": edges, "doc_edges": doc_edges, "stats": stats}
 
 
-def render_showcase(datasets: list[dict], out: str | Path, title: str = "Genealogía de modelos a partir de sus pesos") -> Path:
+def render_showcase(datasets: list[dict], out: str | Path, title: str = "Model genealogy from weights alone") -> Path:
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     page = _TEMPLATE.replace("__TITLE__", title).replace("__DATA__", json.dumps(datasets, ensure_ascii=False).replace("</", "<\\/"))
@@ -152,7 +152,7 @@ def render_showcase(datasets: list[dict], out: str | Path, title: str = "Genealo
 
 
 _TEMPLATE = r"""<!DOCTYPE html>
-<html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <style>
 :root{--surface:#191919;--plane:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;--grid:#383838;--ft:#338ced;--merge:#e76624;--quant:#00a888;--crit:#eb6263;--glow:rgba(51,140,237,.16)}
@@ -192,7 +192,7 @@ svg.dim .edge,svg.dim .node{opacity:.13;transition:opacity .15s}svg.dim .edge.on
  .grow .node{opacity:0;animation:pop .35s ease-out forwards;animation-delay:var(--delay)}
  .grow .ring,.grow .ringlab{opacity:0;animation:pop .6s ease-out forwards}
  @keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{to{opacity:1}}}
-#panel{position:sticky;top:14px}#panel h2{font-size:15px;margin:0 0 2px;word-break:break-all}#panel .sub{color:var(--ink2);font-size:12.5px;margin-bottom:10px;word-break:break-all}
+#panel{position:sticky;top:14px}#panel h2{font-size:15px;margin:0 0 2px;word-break:break-all}#panel .sub{color:var(--ink2);font-size:12.5px;margin-bottom:10px;overflow-wrap:anywhere}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--grid);border-radius:999px;padding:2px 9px;font-size:12px;margin:0 6px 8px 0}
 .chip.bad{border-color:var(--crit)}.dot{width:8px;height:8px;border-radius:50%;flex:none}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
@@ -205,7 +205,7 @@ h3{font-size:12px;font-weight:500;color:var(--ink2);margin:14px 0 6px}
 table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--grid);vertical-align:top}th{color:var(--ink2);font-weight:500}
 [hidden]{display:none!important}
 </style></head><body><main>
-<header><div><h1>__TITLE__</h1><p>Cada rama mide lo que cambiaron los pesos. Nada de esto sale de la model card.</p></div>
+<header><div><h1>__TITLE__</h1><p>Each branch measures how much the weights changed. None of this comes from the model card.</p></div>
 <div class="tabs" role="tablist" id="tabs"></div></header>
 <section class="tiles" id="tiles"></section>
 <div class="bar" id="legend"></div>
@@ -215,14 +215,14 @@ table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:left
 <div class="card" id="table" hidden style="margin-top:14px;overflow:auto"></div>
 </main><script>
 const DATA=__DATA__;
-const NS='http://www.w3.org/2000/svg',C=510,RIM=344,LABEL={finetune:'fine-tune',merge:'merge',quantization:'cuantización',base:'raíz'};
-const KINDS=[['finetune','fine-tune'],['merge','merge (varios padres)'],['quantization','cuantización']];
+const NS='http://www.w3.org/2000/svg',C=510,RIM=344,LABEL={finetune:'fine-tune',merge:'merge',quantization:'quantization',base:'root'};
+const KINDS=[['finetune','fine-tune'],['merge','merge (several parents)'],['quantization','quantization']];
 let cur=0,pinned=null,hidden=new Set();
 const $=id=>document.getElementById(id);
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
 const h=(t,a={},txt)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
 const xy=(r,a)=>[C+r*Math.sin(a),C-r*Math.cos(a)];
-const es=n=>n.toLocaleString('es-ES');
+const es=n=>n.toLocaleString('en-US');
 function link(p,q){const[x0,y0]=xy(p.r,p.a),[x1,y1]=xy(q.r,q.a);if(p.r<1)return`M${x0},${y0}L${x1},${y1}`;
  const m=(p.r+q.r)/2,[a,b]=xy(m,p.a),[c,d]=xy(m,q.a);return`M${x0},${y0}C${a},${b} ${c},${d} ${x1},${y1}`}
 function arc(p,q,pull){const[x0,y0]=xy(p.r,p.a),[x1,y1]=xy(q.r,q.a),mx=(x0+x1)/2,my=(y0+y1)/2;
@@ -235,41 +235,41 @@ function swatch(kind){const s=document.createElementNS(NS,'svg');s.setAttribute(
 function tiles(d){const t=$('tiles'),s=d.stats;t.textContent='';
  const add=(big,small,label,frac)=>{const c=h('div',{class:'tile'}),b=h('b',{},big);if(small)b.append(h('small',{},' '+small));c.append(b,h('span',{},label));
   if(frac!=null){const m=h('div',{class:'meter'}),i=h('i');i.style.width=(100*frac)+'%';m.append(i);c.append(m)}t.append(c)};
- if(s.parent)add(s.parent[0]+'/'+s.parent[1],'',"padres directos acertados",s.parent[0]/s.parent[1]);
- if(s.merges)add(s.merges[0]+'/'+s.merges[1],s.merge_fp+' falsos','merges detectados',s.merges[1]?s.merges[0]/s.merges[1]:0);
- if(s.card)add(s.card[0]+'/'+s.card[1],'','acierta la etiqueta base_model de la card',s.card[0]/s.card[1]);
- if(s.read_pct!=null)add(es(s.read_pct)+' %','de '+es(s.total_gb)+' GB','de los pesos leídos ('+es(s.read_mb)+' MB)',null);
- add(String(s.models),'','modelos analizados',null)}
+ if(s.parent)add(s.parent[0]+'/'+s.parent[1],'',"direct parents correct",s.parent[0]/s.parent[1]);
+ if(s.merges)add(s.merges[0]+'/'+s.merges[1],s.merge_fp+' false','merges detected',s.merges[1]?s.merges[0]/s.merges[1]:0);
+ if(s.card)add(s.card[0]+'/'+s.card[1],'','correct by the card\'s base_model tag',s.card[0]/s.card[1]);
+ if(s.read_pct!=null)add(es(s.read_pct)+'%','of '+es(s.total_gb)+' GB','of the weights read ('+es(s.read_mb)+' MB)',null);
+ add(String(s.models),'','models analyzed',null)}
 
 function legend(d){const l=$('legend');l.textContent='';
  for(const[k,name]of KINDS){const b=h('button',{class:'key',type:'button','aria-pressed':!hidden.has(k)});b.append(swatch(k),name);
   b.onclick=()=>{hidden.has(k)?hidden.delete(k):hidden.add(k);draw(false)};l.append(b)}
- const r=h('span',{class:'key'});r.append(swatch('base'),'raíz de familia');l.append(r);
- if(d.doc_edges.length||Object.values(d.nodes).some(n=>n.ok===false)){const c=h('span',{class:'key'});c.append(swatch('line-doc'),'≠ card: lo que declara la documentación');l.append(c)}
+ const r=h('span',{class:'key'});r.append(swatch('base'),'family root');l.append(r);
+ if(d.doc_edges.length||Object.values(d.nodes).some(n=>n.ok===false)){const c=h('span',{class:'key'});c.append(swatch('line-doc'),'≠ card: what the documentation declares');l.append(c)}
  l.append(h('span',{class:'spacer'}));
- const tb=h('button',{type:'button'},$('table').hidden?'Ver como tabla':'Ocultar tabla');tb.onclick=()=>{$('table').hidden=!$('table').hidden;tb.textContent=$('table').hidden?'Ver como tabla':'Ocultar tabla'};
- const th=h('button',{type:'button'},'Claro / oscuro');th.onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};l.append(tb,th)}
+ const tb=h('button',{type:'button'},$('table').hidden?'View as table':'Hide table');tb.onclick=()=>{$('table').hidden=!$('table').hidden;tb.textContent=$('table').hidden?'View as table':'Hide table'};
+ const th=h('button',{type:'button'},'Light / dark');th.onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};l.append(tb,th)}
 
 function ancestors(d,id){const seen=new Set([id]),stack=[id];while(stack.length){const n=stack.pop();for(const p of d.nodes[n].parents)if(!seen.has(p)){seen.add(p);stack.push(p)}}return seen}
 function lineagePath(d,id){const out=[id];let n=id;while(d.nodes[n].parents.length){n=d.nodes[n].parents[0];out.unshift(n)}return out}
 
 function panel(d,id){const p=$('panel');p.textContent='';
- if(!id){p.append(h('h2',{},'Explora el árbol'),h('div',{class:'sub'},'Pasa el cursor por un modelo para ver su ascendencia; haz clic para fijarlo.'));
-  const dl=h('dl');[['Centro','el modelo raíz de la familia'],['Radio','distancia acumulada entre pesos desde la raíz'],['Línea continua','padre más cercano'],['Línea discontinua','otros padres de un merge']].forEach(([a,b])=>dl.append(h('dt',{},a),h('dd',{},b)));p.append(dl);return}
+ if(!id){p.append(h('h2',{},'Explore the tree'),h('div',{class:'sub'},'Hover a model to see its ancestry; click to pin it.'));
+  const dl=h('dl');[['Center','the family\'s root model'],['Radius','cumulative weight distance from the root'],['Solid line','nearest parent'],['Dashed line','other parents of a merge']].forEach(([a,b])=>dl.append(h('dt',{},a),h('dd',{},b)));p.append(dl);return}
  const n=d.nodes[id];p.append(h('h2',{},id),h('div',{class:'sub'},n.repo||''));
  const chip=h('span',{class:'chip'}),dot=h('span',{class:'dot'});dot.style.background=`var(--${n.kind==='base'?'ink':n.kind==='finetune'?'ft':n.kind==='merge'?'merge':'quant'})`;chip.append(dot,LABEL[n.kind]);p.append(chip);
- if(n.ok===false)p.append(h('span',{class:'chip bad'},n.disputed?'≠ card (disputado)':'≠ card'));
- if(n.detail.lora_like)p.append(h('span',{class:'chip'},'delta de bajo rango (LoRA)'));
+ if(n.ok===false)p.append(h('span',{class:'chip bad'},n.disputed?'≠ card (disputed)':'≠ card'));
+ if(n.detail.lora_like)p.append(h('span',{class:'chip'},'low-rank delta (LoRA)'));
  const dl=h('dl'),row=(a,b)=>{if(b!=null&&b!=='')dl.append(h('dt',{},a),h('dd',{},b))};
- row('Padres inferidos',n.parents.length?n.parents.map((x,i)=>x+' ('+es(n.dist[i])+')').join(', '):'ninguno');
- if(n.doc)row('Padres documentados',n.doc.length?n.doc.join(', '):'ninguno');
- if(n.kind==='merge'){row('Método',n.detail.method);if(n.detail.weights)row('Pesos estimados',n.detail.weights.map(es).join(' / '));row('Residuo',n.detail.residual!=null?es(n.detail.residual):null);if(n.detail.incomplete)row('Aviso','falta un padre en el conjunto')}
- if(n.kind==='finetune'&&n.detail.frac_equal!=null)row('Valores idénticos al padre',es(Math.round(1000*n.detail.frac_equal)/10)+' %');
- if(n.kind==='quantization'&&n.detail.quant_types)row('Tipos',n.detail.quant_types.join(', '));
- row('Leído',es(n.mb)+' MB de '+es(n.gb)+' GB');if(n.flags.length)row('Avisos',n.flags.join('; '));if(n.note)row('Nota',n.note);p.append(dl);
- if(n.parents.length){p.append(h('h3',{},'Línea de ascendencia'));const w=h('div',{class:'path'});lineagePath(d,id).forEach((x,i)=>{if(i)w.append('→');w.append(h('span',{},x))});p.append(w)}
- if(n.mix.length&&n.parents.length===2){p.append(h('h3',{},'Mezcla por capa: peso de '+n.parents[1]));const m=h('div',{class:'mix'});
-  for(const r of n.mix){const t=h('div',{class:'track'}),i=h('i');i.style.width=(100*r.t)+'%';t.append(i);m.append(h('span',{},'L'+r.layer),t,h('span',{},es(Math.round(100*r.t))+' %'))}p.append(m)}}
+ row('Inferred parents',n.parents.length?n.parents.map((x,i)=>x+' ('+es(n.dist[i])+')').join(', '):'none');
+ if(n.doc)row('Documented parents',n.doc.length?n.doc.join(', '):'none');
+ if(n.kind==='merge'){row('Method',n.detail.method);if(n.detail.weights)row('Estimated weights',n.detail.weights.map(es).join(' / '));row('Residual',n.detail.residual!=null?es(n.detail.residual):null);if(n.detail.incomplete)row('Warning','one parent is missing from the set')}
+ if(n.kind==='finetune'&&n.detail.frac_equal!=null)row('Values identical to parent',es(Math.round(1000*n.detail.frac_equal)/10)+'%');
+ if(n.kind==='quantization'&&n.detail.quant_types)row('Types',n.detail.quant_types.join(', '));
+ row('Read',es(n.mb)+' MB of '+es(n.gb)+' GB');if(n.flags.length)row('Flags',n.flags.join('; '));if(n.note)row('Note',n.note);p.append(dl);
+ if(n.parents.length){p.append(h('h3',{},'Ancestry'));const w=h('div',{class:'path'});lineagePath(d,id).forEach((x,i)=>{if(i)w.append('→');w.append(h('span',{},x))});p.append(w)}
+ if(n.mix.length&&n.parents.length===2){p.append(h('h3',{},'Mix by layer: weight of '+n.parents[1]));const m=h('div',{class:'mix'});
+  for(const r of n.mix){const t=h('div',{class:'track'}),i=h('i');i.style.width=(100*r.t)+'%';t.append(i);m.append(h('span',{},'L'+r.layer),t,h('span',{},es(Math.round(100*r.t))+'%'))}p.append(m)}}
 
 function focus(d,svg,id){if(!id){svg.classList.remove('dim');return}
  const keep=ancestors(d,id);for(const e of d.edges)if(e.a===id)keep.add(e.b);
@@ -277,15 +277,15 @@ function focus(d,svg,id){if(!id){svg.classList.remove('dim');return}
  svg.querySelectorAll('.edge').forEach(e=>{const a=e.dataset.a,b=e.dataset.b;if((keep.has(a)&&keep.has(b)&&(b===id||ancestors(d,id).has(b)))||a===id)e.classList.add('on')});
  svg.querySelectorAll('.node').forEach(n=>{if(keep.has(n.dataset.id))n.classList.add('on')})}
 
-function table(d){const t=$('table');t.textContent='';const tb=h('table'),hd=h('tr');['Modelo','Tipo','Padres inferidos','Distancia','Padres documentados','Avisos'].forEach(x=>hd.append(h('th',{},x)));
+function table(d){const t=$('table');t.textContent='';const tb=h('table'),hd=h('tr');['Model','Kind','Inferred parents','Distance','Documented parents','Flags'].forEach(x=>hd.append(h('th',{},x)));
  const head=h('thead');head.append(hd);const body=h('tbody');for(const[id,n]of Object.entries(d.nodes)){const r=h('tr');
   [id,LABEL[n.kind],n.parents.join(', ')||'—',n.dist.map(es).join(', ')||'—',(n.doc?n.doc.join(', ')||'—':'')+(n.ok===false?' ✗':''),n.flags.join('; ')].forEach(x=>r.append(h('td',{},x)));body.append(r)}
  tb.append(head,body);t.append(tb)}
 
 function draw(animate){const d=DATA[cur],stage=$('stage');stage.textContent='';
- const svg=el('svg',{viewBox:`0 0 ${2*C} ${2*C}`,role:'img','aria-label':'Árbol radial de linaje de '+d.name,class:animate?'grow':''},stage);
+ const svg=el('svg',{viewBox:`0 0 ${2*C} ${2*C}`,role:'img','aria-label':'Radial lineage tree of '+d.name,class:animate?'grow':''},stage);
  for(const r of d.rings){el('circle',{class:'ring',cx:C,cy:C,r:r.r},svg);el('text',{class:'ringlab',x:C+4,y:C-r.r-3},svg).textContent=es(r.d)}
- if(d.rings.length)el('text',{class:'ringcap',x:14,y:2*C-12},svg).textContent='Anillos: distancia acumulada entre pesos desde la raíz (escala logarítmica, aproximada)';
+ if(d.rings.length)el('text',{class:'ringcap',x:14,y:2*C-12},svg).textContent='Rings: cumulative weight distance from the root (log scale, approximate)';
  const vis=id=>d.nodes[id].r!=null&&!hidden.has(d.nodes[id].kind),depth=id=>lineagePath(d,id).length-1;
  const gE=el('g',{},svg),gN=el('g',{},svg);
  for(const e of d.edges){if(!vis(e.a)||!vis(e.b))continue;const p=d.nodes[e.a],q=d.nodes[e.b];
@@ -314,7 +314,7 @@ function draw(animate){const d=DATA[cur],stage=$('stage');stage.textContent='';
  svg.addEventListener('click',()=>{pinned=null;focus(d,svg,null);panel(d,null)});
  if(pinned&&vis(pinned)){focus(d,svg,pinned);panel(d,pinned)}else{pinned=null;panel(d,null)}
  const isl=$('islands');isl.textContent='';
- if(d.islands.length){isl.append(h('h3',{},'Fuera de la familia (controles y modelos sin parentesco detectado)'));
+ if(d.islands.length){isl.append(h('h3',{},'Outside the family (controls and models with no detected relation)'));
   for(const group of d.islands){const b=h('button',{class:'isl',type:'button'});group.forEach((id,i)=>{if(i)b.append('→');const s=h('span',{class:'dot'});const k=d.nodes[id].kind;
     s.style.background=`var(--${k==='base'?'ink':k==='finetune'?'ft':k==='merge'?'merge':'quant'})`;if(k==='quantization')s.style.borderRadius='2px';b.append(s,id)});
    b.onclick=ev=>{ev.stopPropagation();pinned=null;panel(d,group[group.length-1]);focus(d,svg,null)};isl.append(b)}}

@@ -26,7 +26,7 @@ def test_distance_separates_family_quantization_and_strangers(family):
     tuned = pair_stats(fp["base"], fp["ft-a"]).distance
     alien = pair_stats(fp["base"], fp["other"]).distance
     assert quant < tuned < 0.2 < 0.9 < alien
-    # el GGUF llega con las filas de q/k permutadas por llama.cpp: la huella debe deshacerlo
+    # the GGUF arrives with q/k rows permuted by llama.cpp: the fingerprint must undo it
     assert pair_stats(fp["ft-a"], fp["ft-a.Q4_0"]).distance < 0.2
 
 

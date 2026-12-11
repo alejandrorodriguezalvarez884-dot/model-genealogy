@@ -1,4 +1,4 @@
-"""Parseo de cabeceras safetensors y GGUF, y decodificación de bloques de filas."""
+"""Parsing of safetensors and GGUF headers, and decoding of row blocks."""
 
 from __future__ import annotations
 
@@ -19,12 +19,12 @@ FLOAT_GGML = {"F32", "F16", "BF16", "F64"}
 
 @dataclass
 class TensorInfo:
-    name: str  # nombre original
-    key: str  # nombre canónico, común a safetensors y GGUF
-    shape: tuple[int, ...]  # (filas, columnas) en convención torch
-    dtype: str  # F16, BF16, F32 o tipo GGML (Q4_K, Q8_0…)
+    name: str  # original name
+    key: str  # canonical name, shared by safetensors and GGUF
+    shape: tuple[int, ...]  # (rows, columns) in torch convention
+    dtype: str  # F16, BF16, F32 or a GGML type (Q4_K, Q8_0…)
     file: str
-    offset: int  # desplazamiento absoluto de los datos dentro del fichero
+    offset: int  # absolute offset of the data within the file
     fmt: str  # "safetensors" | "gguf"
 
 
@@ -44,7 +44,7 @@ _TOP = {
 
 
 def canonical_key(name: str) -> str:
-    """Nombre canónico `L{capa}.{rol}` compartido por los nombres de HF y de llama.cpp."""
+    """Canonical name `L{layer}.{role}` shared by HF and llama.cpp names."""
     if name in _TOP:
         return _TOP[name]
     m = _GG.match(name) or _HF.search(name)
@@ -106,7 +106,7 @@ class _Reader:
             return self.string()
         if t == 9:
             it, n = self.take("<I"), self.take("<Q")
-            if it in self._SCALAR:  # saltar arrays escalares de golpe
+            if it in self._SCALAR:  # skip scalar arrays in one go
                 size = struct.calcsize(self._SCALAR[it]) * n
                 if self.p + size > len(self.b):
                     raise EOFError
@@ -115,7 +115,7 @@ class _Reader:
             for _ in range(n):
                 self.value(it)
             return None
-        raise ValueError(f"tipo GGUF desconocido: {t}")
+        raise ValueError(f"unknown GGUF type: {t}")
 
 
 def read_gguf_header(src: Source, filename: str) -> tuple[list[TensorInfo], dict]:
@@ -128,18 +128,18 @@ def read_gguf_header(src: Source, filename: str) -> tuple[list[TensorInfo], dict
             return _parse_gguf(buf, filename)
         except EOFError:
             if len(buf) >= size:
-                raise ValueError(f"cabecera GGUF truncada: {filename}") from None
+                raise ValueError(f"truncated GGUF header: {filename}") from None
             chunk *= 2
 
 
 def _parse_gguf(buf: bytes, filename: str) -> tuple[list[TensorInfo], dict]:
     r = _Reader(buf)
     if buf[:4] != b"GGUF":
-        raise ValueError("no es un fichero GGUF")
+        raise ValueError("not a GGUF file")
     r.p = 4
     version = r.take("<I")
     if version < 2:
-        raise ValueError("GGUF v1 no soportado")
+        raise ValueError("GGUF v1 is not supported")
     n_tensors, n_kv = r.take("<Q"), r.take("<Q")
     meta = {}
     for _ in range(n_kv):
@@ -159,13 +159,13 @@ def _parse_gguf(buf: bytes, filename: str) -> tuple[list[TensorInfo], dict]:
     return out, meta
 
 
-# ------------------------------------------------------------- lectura bloques
+# -------------------------------------------------------------- block reading
 def bf16_to_f32(u16: np.ndarray) -> np.ndarray:
     return (u16.astype(np.uint32) << 16).view(np.float32)
 
 
 def read_rows(src: Source, t: TensorInfo, row0: int, n_rows: int) -> np.ndarray:
-    """Lee `n_rows` filas contiguas de un tensor 2D con una sola petición de rango."""
+    """Reads `n_rows` contiguous rows of a 2D tensor with a single range request."""
     rows, cols = t.shape
     e0, e1 = row0 * cols, (row0 + n_rows) * cols
     if t.fmt == "safetensors":
@@ -176,7 +176,7 @@ def read_rows(src: Source, t: TensorInfo, row0: int, n_rows: int) -> np.ndarray:
     else:
         qt = GGMLQuantizationType[t.dtype]
         block, tsize = GGML_QUANT_SIZES[qt]
-        b0, b1 = e0 // block, -(-e1 // block)  # redondeo al bloque de cuantización
+        b0, b1 = e0 // block, -(-e1 // block)  # round to the quantization block
         raw = src.read(t.file, t.offset + b0 * tsize, (b1 - b0) * tsize)
         data = np.frombuffer(raw, dtype=np.uint8)
         if t.dtype == "BF16":

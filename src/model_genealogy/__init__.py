@@ -1,3 +1,3 @@
-"""model-genealogy: infiere el linaje de modelos a partir de muestras de sus pesos."""
+"""model-genealogy: infers model lineage from samples of their weights."""
 
 __version__ = "0.1.0"

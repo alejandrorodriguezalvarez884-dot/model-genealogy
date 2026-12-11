@@ -76,7 +76,7 @@
    "bytes_read": 10006528,
    "total_bytes": 988097824,
    "flags": [
-    "pesos idénticos a instruct (resubida)"
+    "weights identical to instruct (re-upload)"
    ],
    "family": 0,
    "kind": "finetune"

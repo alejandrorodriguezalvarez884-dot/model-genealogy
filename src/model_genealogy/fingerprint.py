@@ -1,4 +1,4 @@
-"""Huella de un modelo: cabeceras (N0), bloques alineados (N1) y perfil invariante (N2)."""
+"""Model fingerprint: headers (N0), aligned blocks (N1) and invariant profile (N2)."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ from .formats import FLOAT_GGML, TensorInfo, layer_of, read_gguf_header, read_ro
 from .sources import HubSource, LocalSource, Source
 
 FP_VERSION = 1
-N_LAYERS = 8  # capas muestreadas, repartidas por profundidad
-MAX_ROWS = 64  # filas por bloque: cota superior del rango de LoRA detectable
-MAX_ELEMS = 262_144  # elementos por bloque (~0,5 MB en fp16)
+N_LAYERS = 8  # sampled layers, spread across depth
+MAX_ROWS = 64  # rows per block: upper bound on the detectable LoRA rank
+MAX_ELEMS = 262_144  # elements per block (~0.5 MB in fp16)
 QUANTILES = np.array([0.5, 0.75, 0.9, 0.99, 0.999])
 
 
@@ -25,9 +25,9 @@ QUANTILES = np.array([0.5, 0.75, 0.9, 0.99, 0.999])
 class Fingerprint:
     node_id: str
     meta: dict
-    blocks: dict[str, np.ndarray] = field(default_factory=dict)  # N1: clave -> (filas, cols)
-    profile: dict[str, np.ndarray] = field(default_factory=dict)  # N2: clave -> estadísticos
-    alt: dict[str, np.ndarray] = field(default_factory=dict)  # lectura alternativa (sin deshacer permutación)
+    blocks: dict[str, np.ndarray] = field(default_factory=dict)  # N1: key -> (rows, cols)
+    profile: dict[str, np.ndarray] = field(default_factory=dict)  # N2: key -> statistics
+    alt: dict[str, np.ndarray] = field(default_factory=dict)  # alternative read (permutation not undone)
 
     @property
     def quantized(self) -> bool:
@@ -59,8 +59,8 @@ class Fingerprint:
 
 
 def block_plan(shape: tuple[int, int]) -> tuple[int, int]:
-    """(fila inicial, n.º de filas) del bloque; depende solo de la forma, así queda alineado
-    entre modelos. El desplazamiento es múltiplo de 256 para caer en frontera de bloque GGUF."""
+    """(first row, number of rows) of the block; depends only on the shape, so it stays aligned
+    across models. The offset is a multiple of 256 so it lands on a GGUF block boundary."""
     rows, cols = shape
     n = max(1, min(MAX_ROWS, rows, MAX_ELEMS // cols))
     row0 = min(rows // 3, 4096) // 256 * 256
@@ -68,7 +68,7 @@ def block_plan(shape: tuple[int, int]) -> tuple[int, int]:
 
 
 def select_tensors(tensors: list[TensorInfo]) -> list[TensorInfo]:
-    """Matrices 2D de N_LAYERS capas equiespaciadas, más embeddings y cabeza de salida."""
+    """2D matrices from N_LAYERS evenly spaced layers, plus embeddings and output head."""
     two_d = [t for t in tensors if len(t.shape) == 2 and min(t.shape) >= 16]
     layers = sorted({layer_of(t.key) for t in two_d} - {None})
     if not layers:
@@ -79,7 +79,7 @@ def select_tensors(tensors: list[TensorInfo]) -> list[TensorInfo]:
 
 
 def invariant_profile(x: np.ndarray) -> np.ndarray:
-    """Estadísticos invariantes a permutación: std, curtosis y cuantiles de |w|/std."""
+    """Permutation-invariant statistics: std, kurtosis and quantiles of |w|/std."""
     x = x.astype(np.float64).ravel()
     std = x.std() + 1e-30
     z = (x - x.mean()) / std
@@ -102,15 +102,15 @@ def compute(node_id: str, src: Source, filename: str | None = None, workers: int
     else:
         used = sorted(f for f in files if f.endswith(".safetensors") and (not filename or f == filename))
         if not used:
-            raise ValueError(f"{src.ident}: no hay ficheros safetensors ni GGUF indicado")
+            raise ValueError(f"{src.ident}: no safetensors files and no GGUF file specified")
         tensors = [t for f in used for t in read_safetensors_header(src, f)]
     chosen = select_tensors(tensors)
 
     def fetch(t: TensorInfo):
         row0, n = block_plan(t.shape)
-        # llama.cpp reordena las filas de q/k (deshace la permutación rotatoria de HF): la fila
-        # GGUF 2i+j de una cabeza es la fila HF j*half+i. Leemos el doble de filas y guardamos
-        # el bloque en orden HF, más la lectura directa por si el conversor no permutó.
+        # llama.cpp reorders the q/k rows (undoes HF's rotary permutation): GGUF row 2i+j of
+        # a head is HF row j*half+i. We read twice as many rows and store the block in HF
+        # order, plus the direct read in case the converter did not permute.
         if t.fmt == "gguf" and n_head and t.key.endswith((".attn_q", ".attn_k")):
             head_dim = t.shape[0] // n_head
             half = head_dim // 2
@@ -127,7 +127,7 @@ def compute(node_id: str, src: Source, filename: str | None = None, workers: int
                 fp.alt[t.key] = raw.astype(np.float16)
             if t.fmt == "gguf" and t.dtype not in FLOAT_GGML:
                 quant_types.add(t.dtype)
-            # fp16/bf16 caben sin pérdida en float16; F32 se guarda tal cual
+            # fp16/bf16 fit losslessly in float16; F32 is stored as is
             fp.blocks[t.key] = arr if t.dtype in ("F32", "F64") else arr.astype(np.float16)
             fp.profile[t.key] = invariant_profile(arr)
     dtypes = sorted({t.dtype for t in chosen})
@@ -145,10 +145,10 @@ def compute(node_id: str, src: Source, filename: str | None = None, workers: int
 def get_fingerprint(node_id: str, repo: str | None = None, revision: str | None = None,
                     filename: str | None = None, path: str | None = None,
                     cache_dir: Path = Path("cache/fingerprints"), refresh: bool = False) -> Fingerprint:
-    """Devuelve la huella desde caché o la calcula leyendo solo cabeceras y bloques.
+    """Returns the fingerprint from cache or computes it by reading only headers and blocks.
 
-    La clave de caché es `{node_id}@{sha de commit}.v{FP_VERSION}`; `filename` admite comodines
-    (p. ej. `*Q4_K_M.gguf`) que se resuelven contra la lista de ficheros del repo.
+    The cache key is `{node_id}@{commit sha}.v{FP_VERSION}`; `filename` accepts wildcards
+    (e.g. `*Q4_K_M.gguf`) that are resolved against the repo's file list.
     """
     safe = node_id.replace("/", "__")
     cached = sorted(cache_dir.glob(f"{safe}@*.v{FP_VERSION}.npz"))
@@ -158,7 +158,7 @@ def get_fingerprint(node_id: str, repo: str | None = None, revision: str | None 
     if filename and any(c in filename for c in "*?"):
         hits = [f for f in src.files() if fnmatch.fnmatch(f, filename)]
         if len(hits) != 1:
-            raise ValueError(f"{src.ident}: el patrón {filename!r} casa con {len(hits)} ficheros")
+            raise ValueError(f"{src.ident}: pattern {filename!r} matches {len(hits)} files")
         filename = hits[0]
     fp = compute(node_id, src, filename)
     fp.save(cache_dir / f"{safe}@{src.revision[:12]}.v{FP_VERSION}.npz")

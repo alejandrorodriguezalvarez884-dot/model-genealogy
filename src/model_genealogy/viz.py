@@ -1,4 +1,4 @@
-"""Visualización del grafo de linaje como HTML autocontenido (SVG + un poco de JS)."""
+"""Lineage graph visualization as self-contained HTML (SVG + a little JS)."""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ import networkx as nx
 
 from .graph import Lineage
 
-KIND_LABEL = {"finetune": "fine-tune", "merge": "merge", "quantization": "cuantización", "base": "raíz"}
+KIND_LABEL = {"finetune": "fine-tune", "merge": "merge", "quantization": "quantization", "base": "root"}
 COL_W, ROW_H, PAD_X, PAD_Y, LABEL_W = 250, 26, 24, 34, 205
 
 
 def _layout(lin: Lineage) -> dict[str, tuple[float, float]]:
-    """Capas por distancia máxima a una raíz (izquierda → derecha); dentro de cada capa se
-    ordena por la posición media de los padres para reducir cruces."""
+    """Layers by longest distance to a root (left → right); within each layer, nodes are
+    sorted by the mean position of their parents to reduce crossings."""
     g = lin.digraph()
     layer = {}
     for n in nx.topological_sort(g):
@@ -35,7 +35,7 @@ def _layout(lin: Lineage) -> dict[str, tuple[float, float]]:
     return {n: (PAD_X + layer[n] * COL_W, PAD_Y + (y[n] + (tallest - len(cols[layer[n]])) / 2) * ROW_H) for n in lin.ids}
 
 
-def render_html(lin: Lineage, out: str | Path, title: str = "Linaje inferido", rows: list[dict] | None = None,
+def render_html(lin: Lineage, out: str | Path, title: str = "Inferred lineage", rows: list[dict] | None = None,
                 subtitle: str = "") -> Path:
     pos = _layout(lin)
     truth = {r["id"]: r for r in rows or []}
@@ -64,20 +64,20 @@ def render_html(lin: Lineage, out: str | Path, title: str = "Linaje inferido", r
                    f'<rect class="hit" x="{x - 10:.1f}" y="{y - ROW_H / 2:.1f}" width="{LABEL_W}" height="{ROW_H}"/></g>')
         edges = [e for e in lin.edges if e.child == n]
         detail = {k: v for k, v in (edges[0].detail if edges else {}).items() if k != "t_by_tensor"}
-        info[n] = {"tipo": KIND_LABEL[meta["kind"]], "padres": lin.parents(n), "repo": meta.get("source"),
-                   "distancia": [round(e.distance, 4) for e in edges], "detalle": detail, "avisos": meta["flags"],
-                   "documentado": t.get("gt_parents"), "nota": t.get("note"),
-                   "leído": f'{(meta.get("bytes_read") or 0) / 1e6:.1f} MB de {(meta.get("total_bytes") or 0) / 1e9:.2f} GB'}
+        info[n] = {"type": KIND_LABEL[meta["kind"]], "parents": lin.parents(n), "repo": meta.get("source"),
+                   "distance": [round(e.distance, 4) for e in edges], "detail": detail, "flags": meta["flags"],
+                   "documented": t.get("gt_parents"), "note": t.get("note"),
+                   "read": f'{(meta.get("bytes_read") or 0) / 1e6:.1f} MB of {(meta.get("total_bytes") or 0) / 1e9:.2f} GB'}
     svg.append("</svg>")
-    table = ["<table><thead><tr><th>Modelo</th><th>Tipo</th><th>Padres inferidos</th><th>Distancia</th>"
-             "<th>Padres documentados</th><th>Avisos</th></tr></thead><tbody>"]
+    table = ["<table><thead><tr><th>Model</th><th>Type</th><th>Inferred parents</th><th>Distance</th>"
+             "<th>Documented parents</th><th>Flags</th></tr></thead><tbody>"]
     for n in lin.ids:
         i = info[n]
         ok = truth.get(n, {}).get("parent_ok")
-        table.append(f"<tr><td>{html.escape(n)}</td><td>{i['tipo']}</td><td>{html.escape(', '.join(i['padres']) or '—')}</td>"
-                     f"<td>{', '.join(map(str, i['distancia'])) or '—'}</td>"
-                     f"<td>{html.escape(', '.join(i['documentado'] or []) or '—')}{' ✗' if ok is False else ''}</td>"
-                     f"<td>{html.escape('; '.join(i['avisos']))}</td></tr>")
+        table.append(f"<tr><td>{html.escape(n)}</td><td>{i['type']}</td><td>{html.escape(', '.join(i['parents']) or '—')}</td>"
+                     f"<td>{', '.join(map(str, i['distance'])) or '—'}</td>"
+                     f"<td>{html.escape(', '.join(i['documented'] or []) or '—')}{' ✗' if ok is False else ''}</td>"
+                     f"<td>{html.escape('; '.join(i['flags']))}</td></tr>")
     table.append("</tbody></table>")
     page = _TEMPLATE.replace("__TITLE__", html.escape(title)).replace("__SUB__", html.escape(subtitle)) \
         .replace("__SVG__", "\n".join(svg)).replace("__TABLE__", "\n".join(table)) \
@@ -89,7 +89,7 @@ def render_html(lin: Lineage, out: str | Path, title: str = "Linaje inferido", r
 
 
 _TEMPLATE = """<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <style>
 :root{--surface:#fff;--plane:#f9f9f9;--ink:#191919;--ink2:#666;--grid:#e4e4e4;--ft:#257de0;--merge:#f47230;--quant:#00b894;--crit:#dc3c3d}
@@ -117,25 +117,25 @@ th{color:var(--ink2);font-weight:500}[hidden]{display:none}
 <h1>__TITLE__</h1><p class="sub">__SUB__</p>
 <div class="bar">
 <span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge finetune"/></svg>fine-tune</span>
-<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge merge"/></svg>merge (varios padres)</span>
-<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge quantization"/></svg>cuantización</span>
-<span class="key"><svg width="12" height="12" class="node base"><circle cx="6" cy="6" r="5"/></svg>raíz de familia</span>
-<span class="key" style="color:var(--crit);font-weight:600">≠ card</span><span>padre inferido distinto del documentado</span>
-<button id="toggle" type="button">Ver como tabla</button></div>
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge merge"/></svg>merge (multiple parents)</span>
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge quantization"/></svg>quantization</span>
+<span class="key"><svg width="12" height="12" class="node base"><circle cx="6" cy="6" r="5"/></svg>family root</span>
+<span class="key" style="color:var(--crit);font-weight:600">≠ card</span><span>inferred parent differs from the documented one</span>
+<button id="toggle" type="button">View as table</button></div>
 <div class="wrap"><div class="card scroll" id="graph">__SVG__</div>
-<aside class="card" id="panel"><h2>Pasa el cursor por un modelo</h2><dl></dl></aside></div>
+<aside class="card" id="panel"><h2>Hover over a model</h2><dl></dl></aside></div>
 <div class="card scroll" id="table" hidden>__TABLE__</div>
 </main><script>
 const info=__INFO__,svg=document.querySelector('#graph svg'),panel=document.getElementById('panel');
 const fmt=v=>Array.isArray(v)?(v.length?v.join(', '):'—'):(v&&typeof v==='object'?Object.entries(v).map(([k,x])=>k+': '+(Array.isArray(x)?x.join(' / '):x)).join(' · '):(v??'—'));
 function show(id){const i=info[id];panel.querySelector('h2').textContent=id;const dl=panel.querySelector('dl');dl.textContent='';
- for(const[k,v]of Object.entries(i)){if(v==null||(Array.isArray(v)&&!v.length&&k!=='padres')||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length))continue;
+ for(const[k,v]of Object.entries(i)){if(v==null||(Array.isArray(v)&&!v.length&&k!=='parents')||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length))continue;
   const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=fmt(v);dl.append(dt,dd)}
  svg.classList.add('dim');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const keep=new Set([id]);
  svg.querySelectorAll('.edge').forEach(e=>{if(e.dataset.a===id||e.dataset.b===id){e.classList.add('on');keep.add(e.dataset.a);keep.add(e.dataset.b)}});
  svg.querySelectorAll('.node').forEach(n=>{if(keep.has(n.dataset.id))n.classList.add('on')})}
 svg.querySelectorAll('.node').forEach(n=>{n.addEventListener('mouseenter',()=>show(n.dataset.id));n.addEventListener('focus',()=>show(n.dataset.id));n.addEventListener('click',()=>show(n.dataset.id))});
 svg.addEventListener('mouseleave',()=>svg.classList.remove('dim'));
-document.getElementById('toggle').onclick=e=>{const t=document.getElementById('table'),g=document.querySelector('.wrap');t.hidden=!t.hidden;g.hidden=!t.hidden;e.target.textContent=t.hidden?'Ver como tabla':'Ver como grafo'};
+document.getElementById('toggle').onclick=e=>{const t=document.getElementById('table'),g=document.querySelector('.wrap');t.hidden=!t.hidden;g.hidden=!t.hidden;e.target.textContent=t.hidden?'View as table':'View as graph'};
 </script></body></html>
 """

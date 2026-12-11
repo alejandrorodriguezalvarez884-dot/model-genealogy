@@ -1,4 +1,4 @@
-"""Comparación de huellas: distancia entre pares y geometría de tríos (hijo, padre A, padre B)."""
+"""Fingerprint comparison: pairwise distance and trio geometry (child, parent A, parent B)."""
 
 from __future__ import annotations
 
@@ -8,12 +8,12 @@ import numpy as np
 
 from .fingerprint import Fingerprint
 
-COPY_EPS = 1e-3  # delta relativo por debajo del cual un tensor se considera copia exacta
-LOWRANK_K = 16  # n.º de valores singulares para el test de delta de rango bajo
+COPY_EPS = 1e-3  # relative delta below which a tensor counts as an exact copy
+LOWRANK_K = 16  # number of singular values for the low-rank delta test
 
 
 def _grid(x: np.ndarray, bf16: bool) -> np.ndarray:
-    """Redondea a la rejilla del dtype más grueso de la comparación, para medir igualdad exacta."""
+    """Rounds to the grid of the coarsest dtype in the comparison, to measure exact equality."""
     if not bf16:
         return x.astype(np.float16)
     bits = np.ascontiguousarray(x, dtype=np.float32).view(np.uint32)
@@ -21,8 +21,8 @@ def _grid(x: np.ndarray, bf16: bool) -> np.ndarray:
 
 
 def aligned_blocks(fa: Fingerprint, fb: Fingerprint, key: str) -> tuple[np.ndarray, np.ndarray] | None:
-    """Bloques comparables de un mismo tensor. Si alguno tiene lectura alternativa (q/k de GGUF),
-    se queda con la hipótesis de orden de filas que mejor encaja."""
+    """Comparable blocks of the same tensor. If either has an alternative read (GGUF q/k),
+    keeps the row-order hypothesis that fits best."""
     if key not in fa.blocks or key not in fb.blocks:
         return None
     best = None
@@ -44,12 +44,12 @@ def shared_keys(fa: Fingerprint, fb: Fingerprint) -> list[str]:
 
 @dataclass
 class PairStats:
-    distance: float  # mediana por tensor de ||A-B|| / sqrt(||A||·||B||)
-    rel: dict[str, float]  # delta relativo por tensor
-    frac_equal: float  # fracción media de valores idénticos (en la rejilla común)
-    frac_copied: float  # fracción de tensores idénticos
-    lowrank: float  # energía del delta en los LOWRANK_K primeros valores singulares (mediana)
-    coverage: float  # fracción de tensores comparables
+    distance: float  # per-tensor median of ||A-B|| / sqrt(||A||·||B||)
+    rel: dict[str, float]  # relative delta per tensor
+    frac_equal: float  # mean fraction of identical values (on the common grid)
+    frac_copied: float  # fraction of identical tensors
+    lowrank: float  # delta energy in the first LOWRANK_K singular values (median)
+    coverage: float  # fraction of comparable tensors
 
 
 def pair_stats(fa: Fingerprint, fb: Fingerprint, detail: bool = True) -> PairStats:
@@ -80,8 +80,8 @@ def pair_stats(fa: Fingerprint, fb: Fingerprint, detail: bool = True) -> PairSta
 
 
 def profile_distance(fa: Fingerprint, fb: Fingerprint) -> float:
-    """Distancia N2 (invariante a permutación): mediana de |log(std_a/std_b)| más la diferencia
-    relativa de cuantiles normalizados. Sirve para identificar familia, no padre directo."""
+    """N2 distance (permutation-invariant): median of |log(std_a/std_b)| plus the relative
+    difference of normalized quantiles. Identifies the family, not the direct parent."""
     out = []
     for k in fa.profile:
         if k in fb.profile:
@@ -92,26 +92,26 @@ def profile_distance(fa: Fingerprint, fb: Fingerprint) -> float:
 
 @dataclass
 class Around:
-    """Geometría de los demás nodos vistos desde un nodo C (matrices indexadas por nodo)."""
+    """Geometry of the other nodes as seen from a node C (matrices indexed by node)."""
 
-    between: np.ndarray  # mediana de cos(A-C, B-C): -1 si C está en el segmento A-B, ~0 si no
-    between_abs: np.ndarray  # mediana de |cos|: pequeña solo si es ~0 en casi todos los tensores
-    residual: np.ndarray  # residuo de C ≈ A + t(B-A) por tensor, relativo al padre más cercano
-    mask: np.ndarray  # P(C≠A y C≠B) / (P(C≠A)·P(C≠B)): <1 si C toma cada valor de A o de B
-    t: np.ndarray  # coeficiente de interpolación por tensor [clave, A, B] (nan si es copia)
-    n_mixed: np.ndarray  # n.º de tensores en los que C difiere de A y de B
-    copies: np.ndarray  # fracción de tensores de C idénticos a cada nodo
-    shared: np.ndarray  # [G, X]: fracción del delta G→C que X conserva (1 si X desciende de C)
-    res_abs: np.ndarray  # [clave, A, B] distancia de C a la recta A-B
-    exclusive: np.ndarray  # [A, B] fracción de valores de C iguales a A y distintos de B
-    u: np.ndarray  # [clave, A] distancia de C a cada nodo
-    gram: np.ndarray  # [clave, A, B] productos escalares de (A-C)·(B-C)
-    copy: np.ndarray  # [clave, A] tensor idéntico
+    between: np.ndarray  # median of cos(A-C, B-C): -1 if C lies on segment A-B, ~0 otherwise
+    between_abs: np.ndarray  # median of |cos|: small only if it is ~0 in almost every tensor
+    residual: np.ndarray  # residual of C ≈ A + t(B-A) per tensor, relative to the nearest parent
+    mask: np.ndarray  # P(C≠A and C≠B) / (P(C≠A)·P(C≠B)): <1 if C takes each value from A or B
+    t: np.ndarray  # interpolation coefficient per tensor [key, A, B] (nan if it is a copy)
+    n_mixed: np.ndarray  # number of tensors where C differs from both A and B
+    copies: np.ndarray  # fraction of C's tensors identical to each node
+    shared: np.ndarray  # [G, X]: fraction of the G→C delta that X keeps (1 if X descends from C)
+    res_abs: np.ndarray  # [key, A, B] distance from C to the line A-B
+    exclusive: np.ndarray  # [A, B] fraction of C's values equal to A and different from B
+    u: np.ndarray  # [key, A] distance from C to each node
+    gram: np.ndarray  # [key, A, B] dot products (A-C)·(B-C)
+    copy: np.ndarray  # [key, A] identical tensor
 
 
 class Geometry:
-    """Precalcula, tensor a tensor, los productos escalares entre todos los bloques. De ahí salen
-    sin más lecturas las distancias, los ángulos de cualquier trío y los ajustes afines."""
+    """Precomputes, tensor by tensor, the dot products between all blocks. Distances, the
+    angles of any trio and affine fits all follow from them with no further reads."""
 
     def __init__(self, fps: list[Fingerprint]):
         self.fps = fps
@@ -130,7 +130,7 @@ class Geometry:
                 continue
             rows = min(len(fps[i].blocks[k]) for i in have)
             x = np.stack([fps[i].blocks[k][:rows].astype(np.float32).ravel() for i in have])
-            for j, i in enumerate(have):  # q/k de GGUF: elegir el orden de filas que mejor encaja
+            for j, i in enumerate(have):  # GGUF q/k: pick the row order that fits best
                 alt = fps[i].alt.get(k)
                 if alt is not None and len(alt) >= rows:
                     others = np.delete(x, j, axis=0)
@@ -142,7 +142,7 @@ class Geometry:
             kk[np.ix_(have, have)] = x64 @ x64.T
             K.append(kk)
             self.keys.append(k)
-            # igualdad exacta (en la rejilla común) y coincidencias conjuntas, solo entre floats
+            # exact equality (on the common grid) and joint matches, among floats only
             nf = len(self.floats)
             fl = [(j, fpos[i]) for j, i in enumerate(have) if i in fpos]
             eq = np.full((nf, nf), np.nan, dtype=np.float32)
@@ -157,12 +157,12 @@ class Geometry:
                     p = np.diag(joint)
                     eq[c, pos] = 1 - p
                     mk[c][np.ix_(pos, pos)] = joint / (np.outer(p, p) + 1e-12)
-                    ex[c][np.ix_(pos, pos)] = p[None, :] - joint  # P(C=A y C≠B)
+                    ex[c][np.ix_(pos, pos)] = p[None, :] - joint  # P(C=A and C≠B)
             eqs.append(eq)
             masks.append(mk)
             excls.append(ex)
-        self.K = np.array(K)  # [clave, nodo, nodo]
-        self._mask = np.array(masks)  # [clave, C, A, B] sobre floats
+        self.K = np.array(K)  # [key, node, node]
+        self._mask = np.array(masks)  # [key, C, A, B] over floats
         self._excl = np.array(excls)
         self._fpos = fpos
         diag = np.einsum("kii->ki", self.K)
@@ -208,8 +208,8 @@ class Geometry:
         return around
 
     def affine_fit(self, around: Around, parents: list[int]) -> tuple[float, list[float]]:
-        """Ajusta C ≈ Σ wᵢ·Pᵢ con Σ wᵢ = 1 por tensor. Devuelve (residuo mediano relativo al padre
-        más cercano, pesos medianos)."""
+        """Fits C ≈ Σ wᵢ·Pᵢ with Σ wᵢ = 1 per tensor. Returns (median residual relative to
+        the nearest parent, median weights)."""
         res, ws = [], []
         for k in range(len(self.K)):
             g = around.gram[k][np.ix_(parents, parents)]

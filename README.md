@@ -2,105 +2,105 @@
 
 # 🧬 model-genealogy
 
-### El árbol genealógico de los modelos de IA, leído directamente de sus pesos
+### The family tree of AI models, read straight from their weights
 
-**[🌳 Explora el árbol interactivo](https://alejandrorodriguezalvarez884-dot.github.io/model-genealogy/)**
+**[🌳 Explore the interactive tree](https://alejandrorodriguezalvarez884-dot.github.io/model-genealogy/)**
 
-[![Ver la página](https://img.shields.io/badge/demo-en%20vivo-2ea44f?style=for-the-badge)](https://alejandrorodriguezalvarez884-dot.github.io/model-genealogy/)
-[![Detalle técnico](https://img.shields.io/badge/detalle-t%C3%A9cnico-257de0?style=for-the-badge)](docs/TECNICO.md)
+[![Open the page](https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge)](https://alejandrorodriguezalvarez884-dot.github.io/model-genealogy/)
+[![Technical details](https://img.shields.io/badge/technical-details-257de0?style=for-the-badge)](docs/TECHNICAL.md)
 
 <a href="https://alejandrorodriguezalvarez884-dot.github.io/model-genealogy/">
-  <img src="docs/img/showcase.png" alt="Árbol radial de la familia Mistral-7B: el modelo original en el centro y sus derivados alrededor" width="820">
+  <img src="docs/img/showcase.png" alt="Radial tree of the Mistral-7B family: the original model in the center and its derivatives around it" width="820">
 </a>
 
 </div>
 
-## 🤔 ¿Qué es esto?
+## 🤔 What is this?
 
-En Hugging Face hay cientos de miles de modelos, y casi todos descienden de unos pocos: alguien
-coge un modelo, lo reentrena, lo comprime o lo mezcla con otro, y lo vuelve a publicar.
+Hugging Face hosts hundreds of thousands of models, and almost all of them descend from a handful:
+someone takes a model, retrains it, compresses it or blends it with another, and publishes it again.
 
-Quién viene de quién solo consta en la ficha que escribe cada autor, y esa ficha a veces está
-incompleta o directamente equivocada.
+Who comes from whom is only recorded in the card each author writes, and that card is sometimes
+incomplete or simply wrong.
 
-**model-genealogy no lee la ficha.** Mira dentro del modelo, compara sus números con los de otros
-y deduce el parentesco, igual que una prueba de ADN.
+**model-genealogy does not read the card.** It looks inside the model, compares its numbers with
+those of other models and works out how they are related, much like a DNA test.
 
-## 👪 Los tres parentescos que reconoce
+## 👪 The three relationships it recognizes
 
 <div align="center">
-  <img src="docs/img/parentescos.svg" alt="Un modelo original da lugar a dos fine-tunes; uno se comprime en una cuantización y los dos se mezclan en un merge" width="820">
+  <img src="docs/img/relationships.svg" alt="An original model leads to two fine-tunes; one is compressed into a quantization and the two are blended into a merge" width="820">
 </div>
 
-| | Parentesco | Qué significa |
+| | Relationship | What it means |
 |:-:|---|---|
-| 🔵 | **Fine-tune** | Un modelo reentrenado para hacer algo mejor. Tiene un padre. |
-| 🔶 | **Merge** | Una mezcla de dos o tres modelos. Tiene varios padres, y se estima cuánto aporta cada uno. |
-| 🟢 | **Cuantización** | El mismo modelo, comprimido para que ocupe menos. |
+| 🔵 | **Fine-tune** | A model retrained to do something better. It has one parent. |
+| 🔶 | **Merge** | A blend of two or three models. It has several parents, and the share of each is estimated. |
+| 🟢 | **Quantization** | The same model, compressed to take up less space. |
 
-## 📊 En números
+## 📊 By the numbers
 
 <div align="center">
 
-| 🎯 31 de 33 | 🔶 10 de 10 | 🪶 0,23 % |
+| 🎯 31 of 33 | 🔶 10 of 10 | 🪶 0.23% |
 |:-:|:-:|:-:|
-| **padres acertados**<br/>en la familia Mistral-7B | **mezclas detectadas**<br/>sin ninguna falsa | **de cada modelo leído**<br/>cabe en un portátil |
+| **parents correct**<br/>in the Mistral-7B family | **merges detected**<br/>with no false ones | **of each model read**<br/>fits on a laptop |
 
 </div>
 
-- **Acierta más que la propia ficha.** En la familia Mistral, la etiqueta de la ficha solo señala
-  al padre correcto en 22 de 33 casos.
-- **Casi no descarga nada.** De 453 GB de modelos lee 1 GB: unas pocas muestras de cada fichero
-  bastan como huella.
-- **Encuentra fichas que no cuadran.** Los dos «fallos» de Mistral son modelos cuyos pesos
-  contradicen lo que declara su autor. En el árbol salen marcados en rojo con «≠ card».
+- **More accurate than the card itself.** In the Mistral family, the card's tag points to the
+  right parent in only 22 of 33 cases.
+- **It downloads almost nothing.** Out of 453 GB of models it reads 1 GB: a few samples from each
+  file are enough for a fingerprint.
+- **It finds cards that do not add up.** The two "misses" on Mistral are models whose weights
+  contradict what their author declares. They are marked in red with "≠ card" in the tree.
 
-### ⚖️ Y con una familia que no había visto
+### ⚖️ And on a family it had not seen
 
-El método se afinó con Mistral, así que esos números son optimistas. Al probarlo con otra familia
-(Qwen2.5-0.5B, 20 modelos):
+The method was tuned on Mistral, so those numbers are optimistic. Tested on another family
+(Qwen2.5-0.5B, 20 models):
 
-| | Padres acertados |
+| | Parents correct |
 |---|:-:|
-| Primer intento, sin tocar nada | 7 de 17 |
-| Tras corregir los fallos que aparecieron | **13 de 17** |
-| La ficha del autor | 16 de 17 |
+| First attempt, nothing changed | 7 of 17 |
+| After fixing the failures that showed up | **13 of 17** |
+| The author's card | 16 of 17 |
 
-Aquí gana la ficha: es una familia bien documentada. Y el 13 ya no es una prueba limpia, porque
-los arreglos se hicieron viendo estos fallos. Hace falta una tercera familia para medirlo de verdad.
+Here the card wins: it is a well-documented family. And the 13 is no longer a clean test, because
+the fixes were made after seeing these failures. A third family is needed to measure it properly.
 
-## 🌳 Cómo leer el árbol
+## 🌳 How to read the tree
 
-- **El centro** es el modelo original de la familia.
-- **Cuanto más lejos del centro**, más han cambiado los pesos respecto al original.
-- **Línea continua**: de quién desciende. **Arco discontinuo**: los otros padres de una mezcla.
-- **Aro rojo**: lo deducido de los pesos no coincide con lo que dice la ficha.
+- **The center** is the family's original model.
+- **The farther from the center**, the more the weights have changed from the original.
+- **Solid line**: who it descends from. **Dashed arc**: the other parents of a merge.
+- **Red ring**: what the weights say does not match what the card says.
 
-En la [página interactiva](https://alejandrorodriguezalvarez884-dot.github.io/model-genealogy/)
-puedes pasar el cursor por cualquier modelo para ver su ascendencia, y hacer clic en una mezcla
-para ver cuánto tomó de cada padre, capa a capa.
+On the [interactive page](https://alejandrorodriguezalvarez884-dot.github.io/model-genealogy/)
+you can hover any model to see its ancestry, and click a merge to see how much it took from each
+parent, layer by layer.
 
-## 🚧 Lo que todavía no hace
+## 🚧 What it does not do yet
 
-- **No sabe quién fue primero solo con los pesos.** El parecido es simétrico, así que para elegir
-  al «abuelo» de cada familia usa la fecha de publicación.
-- **Se le escapan algunas mezclas** cuando el resultado queda casi idéntico a uno de los padres.
-- **Solo se ha probado con dos familias pequeñas.** El objetivo es el árbol de todo el Hub; esto es
-  el primer paso.
+- **It cannot tell who came first from the weights alone.** Similarity is symmetric, so it uses
+  the publication date to pick each family's "grandparent".
+- **It misses some merges** when the result ends up almost identical to one of the parents.
+- **It has only been tested on two small families.** The goal is the tree of the whole Hub; this
+  is the first step.
 
-## 🚀 Pruébalo
+## 🚀 Try it
 
 ```bash
 uv sync
 uv run model-genealogy showcase data/ground_truth.yaml data/heldout_qwen.yaml --out out/index.html
 ```
 
-La primera vez lee las muestras de cada modelo desde Hugging Face y las guarda; después no vuelve
-a tocar la red.
+The first run reads the samples of each model from Hugging Face and caches them; after that it
+does not touch the network again.
 
-## 📚 Para saber más
+## 📚 Learn more
 
-- **[Detalle técnico](docs/TECNICO.md)**: cómo se calcula la huella, cómo se reconstruye el árbol,
-  resultados completos y limitaciones.
-- **Informes por familia**: [Mistral](out/mistral/report.md) · [Qwen](out/qwen/report.md) ·
-  [sintética](out/synthetic/report.md)
+- **[Technical details](docs/TECHNICAL.md)**: how the fingerprint is computed, how the tree is
+  rebuilt, full results and limitations.
+- **Reports by family**: [Mistral](out/mistral/report.md) · [Qwen](out/qwen/report.md) ·
+  [synthetic](out/synthetic/report.md)

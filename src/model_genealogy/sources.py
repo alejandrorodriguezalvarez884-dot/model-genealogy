@@ -1,4 +1,4 @@
-"""Acceso por rangos de bytes a ficheros de un repo del Hub o de un directorio local."""
+"""Byte-range access to files in a Hub repo or a local directory."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from huggingface_hub import HfApi, get_token, hf_hub_url
 
 
 class Source:
-    """Interfaz mínima: listar ficheros y leer un rango de bytes."""
+    """Minimal interface: list files and read a byte range."""
 
     ident: str
     bytes_read: int = 0
@@ -43,7 +43,7 @@ class LocalSource(Source):
 
 
 class HubSource(Source):
-    """Lee rangos por HTTP (cabecera Range) sin descargar el fichero completo."""
+    """Reads ranges over HTTP (Range header) without downloading the whole file."""
 
     def __init__(self, repo: str, revision: str | None = None):
         info = HfApi().model_info(repo, revision=revision, files_metadata=True)
@@ -77,8 +77,8 @@ class HubSource(Source):
                     with self._lock:
                         self.bytes_read += len(r.content)
                     return r.content
-                last = RuntimeError(f"HTTP {r.status_code} ({len(r.content)} bytes) en {filename}")
-            except httpx.HTTPError as exc:  # red inestable: reintentar
+                last = RuntimeError(f"HTTP {r.status_code} ({len(r.content)} bytes) on {filename}")
+            except httpx.HTTPError as exc:  # flaky network: retry
                 last = exc
             time.sleep(1.5 * (attempt + 1))
-        raise RuntimeError(f"No se pudo leer {self.repo}/{filename}: {last}")
+        raise RuntimeError(f"Could not read {self.repo}/{filename}: {last}")

@@ -1,4 +1,4 @@
-"""Descarga la etiqueta `base_model` de la card de cada nodo (línea base de comparación)."""
+"""Download the `base_model` tag from each node's model card (comparison baseline)."""
 import json
 import sys
 
@@ -15,4 +15,4 @@ for n in load_manifest(manifest):
     bm = (card.to_dict() if card else {}).get("base_model") or []
     out[n.id] = [bm] if isinstance(bm, str) else list(bm)
 json.dump(out, open(manifest.removesuffix(".yaml") + ".card_base_model.json", "w"), indent=1, sort_keys=True)
-print(f"{sum(bool(v) for v in out.values())}/{len(out)} nodos declaran base_model")
+print(f"{sum(bool(v) for v in out.values())}/{len(out)} nodes declare base_model")

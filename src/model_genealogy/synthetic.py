@@ -1,8 +1,8 @@
-"""Familia sintética con linaje exacto, para tests y para calibrar el método sin red.
+"""Synthetic family with exact lineage, for tests and for calibrating the method offline.
 
-Genera modelos de juguete con nombres de tensores tipo Llama y los deriva con las mismas
-operaciones que se ven en el Hub: fine-tune, LoRA fusionado, SLERP por capas, TIES, DARE,
-cuantización GGUF (con la permutación de filas q/k de llama.cpp) y permutación de neuronas.
+Generates toy models with Llama-style tensor names and derives them with the same operations
+seen on the Hub: fine-tune, merged LoRA, per-layer SLERP, TIES, DARE, GGUF quantization
+(with llama.cpp's q/k row permutation) and neuron permutation.
 """
 
 from __future__ import annotations
@@ -36,8 +36,8 @@ def names() -> dict[str, tuple[int, int]]:
 
 
 def random_model(rng: np.random.Generator) -> Model:
-    # colas pesadas (t de Student), como los pesos reales
-    # y escala propia de cada tensor: es lo que hace de firma de familia en el perfil N2
+    # heavy tails (Student's t), like real weights, and a per-tensor scale: that is what
+    # acts as the family signature in the N2 profile
     return {n: (0.02 * rng.lognormal(0, 0.4) * rng.standard_t(5, size=s)).astype(np.float32)
             for n, s in names().items()}
 
@@ -61,7 +61,7 @@ def _layer(n: str) -> int | None:
 
 
 def slerp(a: Model, b: Model) -> Model:
-    """Interpolación con gradiente por capa (t opuesto en atención y MLP), como en mergekit."""
+    """Interpolation with a per-layer gradient (opposite t for attention/MLP), as in mergekit."""
     out = {}
     for n in a:
         layer = _layer(n)
@@ -125,7 +125,7 @@ def write_gguf(m: Model, path: Path, qtype: GGMLQuantizationType) -> None:
         else:
             parts = n.split(".")
             name = f"blk.{parts[2]}.{GGUF_NAMES['.'.join(parts[3:5])]}.weight"
-        if name.endswith(("attn_q.weight", "attn_k.weight")):  # permutación de llama.cpp
+        if name.endswith(("attn_q.weight", "attn_k.weight")):  # llama.cpp permutation
             arr = arr.reshape(HEADS, 2, arr.shape[0] // HEADS // 2, arr.shape[1]).swapaxes(1, 2).reshape(arr.shape)
         w.add_tensor(name, quantize(np.ascontiguousarray(arr, dtype=np.float32), qtype), raw_dtype=qtype)
     w.write_header_to_file()
@@ -135,7 +135,7 @@ def write_gguf(m: Model, path: Path, qtype: GGMLQuantizationType) -> None:
 
 
 def build_family(root: str | Path, seed: int = 0) -> Path:
-    """Escribe la familia en `root` y devuelve la ruta del manifiesto con el ground truth."""
+    """Writes the family to `root` and returns the path of the manifest with the ground truth."""
     root = Path(root)
     rng = np.random.default_rng(seed)
     base = random_model(rng)
@@ -152,7 +152,7 @@ def build_family(root: str | Path, seed: int = 0) -> Path:
     perm = permute_rows(ft_b, rng)
 
     Q = GGMLQuantizationType
-    spec = [  # id, modelo, formato, tipo, padres, base
+    spec = [  # id, model, format, type, parents, base
         ("base", base, "F16", "base", [], "base"),
         ("ft-a", ft_a, "F16", "finetune", ["base"], "base"),
         ("ft-b", ft_b, "F32", "finetune", ["base"], "base"),
@@ -181,7 +181,7 @@ def build_family(root: str | Path, seed: int = 0) -> Path:
             write_gguf(model, d / "model.gguf", fmt)
             entry["file"] = "model.gguf"
         if nid == "ft-b-permuted":
-            entry["note"] = "filas permutadas: no se puede enlazar, debe quedar marcado"
+            entry["note"] = "permuted rows: cannot be linked, must end up flagged"
         nodes.append(entry)
     manifest = root / "manifest.yaml"
     manifest.write_text(yaml.safe_dump({"nodes": nodes}, sort_keys=False))

@@ -1,4 +1,4 @@
-"""Reconstrucción del grafo de linaje (DAG: los merges tienen varios padres)."""
+"""Lineage graph reconstruction (a DAG: merges have several parents)."""
 
 from __future__ import annotations
 
@@ -15,30 +15,30 @@ from .fingerprint import Fingerprint
 
 @dataclass
 class Options:
-    family_threshold: float = 0.9  # distancia N1 máxima dentro de una familia (no emparentados ≈ √2)
-    merge_candidates: int = 64  # vecinos más cercanos que se prueban como padres de un merge
-    min_mixed: int = 3  # tensores mínimos en los que C difiere de ambos padres
-    residual_max: float = 0.5  # residuo máximo de la interpolación para aceptar un merge lineal
-    identical_min: float = 0.5  # fracción de valores idénticos bit a bit que prueba derivación directa
-    chain_cos_max: float = 0.15  # test de cadena: cos(G-P, C-P) máximo para aceptar a P como padre de C
-    chain_shared_min: float = 0.7  # y C debe conservar al menos esta fracción del delta G→P
-    partial_between_max: float = -0.3  # merge con explicación parcial (falta un padre en el conjunto)
-    between_max: float = -0.5  # cos(A-C, B-C) por debajo => C entre A y B (merge lineal/SLERP)
-    mask_max: float = 0.9  # P(C≠A y C≠B)/(P(C≠A)·P(C≠B)) por debajo => merge con máscara (TIES/DARE)
-    copy_mix_min: float = 0.1  # mezcla por copia de tensores enteros de ambos padres
-    trio_between_max: float = -0.2  # en un merge de 3, cada padre se opone a algún otro respecto a C
-    pair_good_enough: float = 0.05  # si dos padres ya explican C con este residuo, no se busca un tercero
-    third_parent_gain: float = 0.5  # un trío debe reducir el residuo del mejor par al menos a la mitad
-    lowrank_min: float = 0.9  # energía en 16 valores singulares => delta de rango bajo (LoRA)
-    profile_threshold: float = 0.1  # N2: misma familia por estadísticos invariantes
-    mask_min_exclusive: float = 0.1  # fracción mínima de valores que C toma solo de cada padre
-    exact_fit: float = 0.02  # residuo por debajo del cual dos explicaciones se consideran equivalentes
-    nn_residual_max: float = 0.7  # residuo del merge / distancia al vecino más cercano
-    extrapolation_between_min: float = 0.9  # C colineal con A y B pero fuera del segmento
+    family_threshold: float = 0.9  # max N1 distance within a family (unrelated ≈ √2)
+    merge_candidates: int = 64  # nearest neighbours tried as parents of a merge
+    min_mixed: int = 3  # min tensors in which C differs from both parents
+    residual_max: float = 0.5  # max interpolation residual to accept a linear merge
+    identical_min: float = 0.5  # fraction of bit-identical values that proves direct derivation
+    chain_cos_max: float = 0.15  # chain test: max cos(G-P, C-P) to accept P as parent of C
+    chain_shared_min: float = 0.7  # and C must keep at least this fraction of the G→P delta
+    partial_between_max: float = -0.3  # partially explained merge (a parent is missing from the set)
+    between_max: float = -0.5  # cos(A-C, B-C) below this => C between A and B (linear/SLERP merge)
+    mask_max: float = 0.9  # P(C≠A and C≠B)/(P(C≠A)·P(C≠B)) below this => masked merge (TIES/DARE)
+    copy_mix_min: float = 0.1  # mix made by copying whole tensors from both parents
+    trio_between_max: float = -0.2  # in a 3-way merge, each parent opposes some other one relative to C
+    pair_good_enough: float = 0.05  # if two parents already explain C with this residual, no third is sought
+    third_parent_gain: float = 0.5  # a trio must at least halve the best pair's residual
+    lowrank_min: float = 0.9  # energy in 16 singular values => low-rank delta (LoRA)
+    profile_threshold: float = 0.1  # N2: same family by invariant statistics
+    mask_min_exclusive: float = 0.1  # min fraction of values C takes from each parent alone
+    exact_fit: float = 0.02  # residual below which two explanations count as equivalent
+    nn_residual_max: float = 0.7  # merge residual / distance to the nearest neighbour
+    extrapolation_between_min: float = 0.9  # C collinear with A and B but outside the segment
     extrapolation_residual_max: float = 0.1
-    constant_t_spread: float = 0.02  # dispersión de t entre tensores por debajo de la cual el merge es lineal puro
-    root: str = "oldest"  # "oldest" (created_at del Hub, solo para la raíz; sin fechas cae a centroid) | "centroid" (solo pesos)
-    use_dates: bool = False  # ablación: created_at también para restringir padres (deben ser anteriores)
+    constant_t_spread: float = 0.02  # spread of t across tensors below which the merge is purely linear
+    root: str = "oldest"  # "oldest" (Hub created_at, root only; falls back to centroid without dates) | "centroid" (weights only)
+    use_dates: bool = False  # ablation: created_at also restricts parents (they must be older)
 
 
 @dataclass
@@ -76,13 +76,13 @@ class Lineage:
 
 
 def _detect_merge(c: int, cands: list[int], geo: Geometry, opt: Options, partial: bool = False):
-    """Busca el par (o trío) de padres que mejor explica C como combinación. Devuelve
-    (padres, detalle) o None. Con `partial` acepta explicaciones incompletas: C queda claramente
-    entre dos nodos pero con residuo alto, señal de que falta algún padre en el conjunto."""
+    """Finds the pair (or trio) of parents that best explains C as a combination. Returns
+    (parents, detail) or None. With `partial` it accepts incomplete explanations: C clearly lies
+    between two nodes but with a high residual, a sign that some parent is missing from the set."""
     ar = geo.around(c)
-    # distancia al vecino más cercano por tensor: un merge solo es creíble si deja menos sin
-    # explicar que «C es un fine-tune de su vecino más cercano». Sin esto, cualquier nodo
-    # próximo al punto medio de dos modelos lejanos parecería una mezcla de ambos.
+    # per-tensor distance to the nearest neighbour: a merge is only credible if it leaves less
+    # unexplained than "C is a fine-tune of its nearest neighbour". Without this, any node
+    # near the midpoint of two distant models would look like a mix of both.
     with np.errstate(all="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore")
         nn = np.nanmin(ar.u[:, cands], axis=1)
@@ -104,25 +104,25 @@ def _detect_merge(c: int, cands: list[int], geo: Geometry, opt: Options, partial
             linear = enough_geo and ar.between[a, b] < opt.partial_between_max
         else:
             linear = enough_geo and ar.between[a, b] < opt.between_max and ar.residual[a, b] < opt.residual_max
-        # con máscara, ambos padres deben aportar valores en exclusiva
+        # with a mask, both parents must contribute values exclusively
         masked = enough and ar.mask[a, b] < opt.mask_max and min(ar.exclusive[a, b], ar.exclusive[b, a]) >= opt.mask_min_exclusive
-        # mezcla por copia de tensores enteros: unos solo de A y otros solo de B
+        # mix by copying whole tensors: some only from A, others only from B
         only_a = float((ar.copy[:, a] & ~ar.copy[:, b]).mean())
         only_b = float((ar.copy[:, b] & ~ar.copy[:, a]).mean())
         copymix = min(only_a, only_b) >= opt.copy_mix_min and (mixed == 0 or linear)
-        # C en la misma recta que A y B pero fuera del segmento: peso negativo (task arithmetic)
+        # C on the same line as A and B but outside the segment: negative weight (task arithmetic)
         extra = enough_geo and not partial and ar.between[a, b] > opt.extrapolation_between_min \
             and ar.residual[a, b] < opt.extrapolation_residual_max
         if not (linear or masked or copymix or extra):
             continue
-        # puntuación: cuánto se desvía C de la combinación; menor es mejor. Una extrapolación
-        # solo se elige si no hay ninguna explicación por interpolación.
+        # score: how far C deviates from the combination; lower is better. An extrapolation
+        # is only chosen if there is no interpolation explanation.
         score = min(ar.residual[a, b] if linear else 1.0, ar.mask[a, b] if masked else 1.0)
         if mixed == 0:
             score = 0.0
         if extra and not (linear or masked or copymix):
             score = 2.0 + ar.residual[a, b]
-        # a igualdad de ajuste (ternas colineales), los padres más cercanos
+        # on equal fit (collinear triples), prefer the nearest parents
         exact = score < opt.exact_fit
         key = (0.0 if exact else float(score), float(geo.dist[c, a] + geo.dist[c, b]) if exact else 0.0)
         if best is None or key < best[0]:
@@ -143,8 +143,8 @@ def _detect_merge(c: int, cands: list[int], geo: Geometry, opt: Options, partial
     if partial:
         detail["incomplete"] = True
         return parents, detail
-    # ¿tres padres? Tríos en los que cada padre queda en el lado opuesto de C respecto a algún
-    # otro; se aceptan solo si explican C claramente mejor que el mejor par (parsimonia).
+    # three parents? Trios in which each parent lies on the opposite side of C from some
+    # other; accepted only if they explain C clearly better than the best pair (parsimony).
     r2 = geo.affine_fit(ar, [a, b])[0] if method == "linear" else 0.0
     if r2 > opt.pair_good_enough:
         best3 = None
@@ -178,8 +178,8 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
                          "flags": []} for f in fps}
     edges: list[Edge] = []
 
-    # 0) duplicados exactos (resubidas): se colapsan en un representante. Los pesos no dicen
-    #    cuál es el original; se toma el más antiguo si se permiten fechas, si no el primero.
+    # 0) exact duplicates (re-uploads): collapsed into one representative. The weights do not
+    #    say which is the original; the oldest is taken if dates are allowed, else the first.
     dup_of: dict[int, int] = {}
     all_floats = [i for i in range(n) if not quant[i]]
     for i in all_floats:
@@ -193,10 +193,10 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
     for j, rep in dup_of.items():
         edges.append(Edge(ids[rep], ids[j], "finetune", 0.0, {"identical": True, "frac_equal": 1.0,
                                                                "lowrank_energy": 0.0, "lora_like": False}))
-        nodes[ids[j]]["flags"].append(f"pesos idénticos a {ids[rep]} (resubida)")
+        nodes[ids[j]]["flags"].append(f"weights identical to {ids[rep]} (re-upload)")
     reps = [i for i in all_floats if i not in dup_of]
 
-    # 1) familias: componentes conexas bajo el umbral de distancia N1
+    # 1) families: connected components under the N1 distance threshold
     fam_graph = nx.Graph()
     fam_graph.add_nodes_from(range(n))
     fam_graph.add_edges_from((i, j) for i in range(n) for j in range(i + 1, n) if dist[i, j] < opt.family_threshold)
@@ -205,17 +205,17 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
         for i in fam:
             nodes[ids[i]]["family"] = fi
 
-    # aviso: N2 (estadísticos invariantes) casi idéntico a otro modelo con el que N1 no casa
+    # flag: N2 (invariant statistics) nearly identical to another model that N1 does not match
     for i in range(n):
         if len(families[nodes[ids[i]]["family"]]) > 1:
             continue
         near = [(profile_distance(fps[i], fps[j]), j) for j in range(n)
                 if i != j and fps[i].meta.get("arch") == fps[j].meta.get("arch")]
         if near and min(near)[0] < opt.profile_threshold:
-            nodes[ids[i]]["flags"].append(f"posible permutación u ofuscación de la familia de {ids[min(near)[1]]}")
+            nodes[ids[i]]["flags"].append(f"possible permutation or obfuscation of the family of {ids[min(near)[1]]}")
 
-    # 2) merges: geometría de tríos frente a todos los floats comparables (también de otras
-    #    familias: un merge puede mezclar dos linajes)
+    # 2) merges: trio geometry against all comparable floats (including other families:
+    #    a merge can mix two lineages)
     def candidates(c: int, exclude: set[int] = frozenset()) -> list[int]:
         out = [x for x in reps if x != c and x not in exclude and np.isfinite(dist[c, x])]
         if opt.use_dates and dates[c]:
@@ -228,17 +228,17 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
         if len(cands) >= 2 and (found := _detect_merge(c, cands, geo, opt)):
             merges[c] = found
 
-    # ternas colineales: C = interpolación(A, B) equivale a A = extrapolación(C, B). Se prefiere
-    # la interpolación, salvo cuando el coeficiente es constante en todos los tensores (merge
-    # lineal, no SLERP por capas), del nodo interior dependen otros modelos y del exterior
-    # ninguno: entonces el derivado es el exterior.
+    # collinear triples: C = interpolation(A, B) is equivalent to A = extrapolation(C, B).
+    # Interpolation is preferred, unless the coefficient is constant across all tensors (linear
+    # merge, not per-layer SLERP), other models depend on the inner node and none on the outer
+    # one: then the outer node is the derived one.
     nearest = {i: min((x for x in reps if x != i), key=lambda x: dist[i, x], default=None) for i in range(n)}
 
     def dependents(x: int, triple: set[int]) -> int:
         return sum(1 for i in range(n) if i not in triple and nearest[i] == x)
 
-    # dos nodos exteriores de la misma recta se reclaman mutuamente (A = 2C − B y B = 2C − A):
-    # el derivado es el de estadísticos más distorsionados respecto al nodo interior
+    # two outer nodes on the same line claim each other (A = 2C − B and B = 2C − A):
+    # the derived one is the one whose statistics are most distorted relative to the inner node
     for a in [c for c, (_, d) in merges.items() if d["method"] == "extrapolation"]:
         if a not in merges:
             continue
@@ -266,8 +266,8 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
         if not keep:
             del merges[a]
 
-    # alias colineales: si C = f(X, P) y P es a su vez un merge de (X, Y) en la misma recta, la
-    # explicación más simple es C = f(X, Y)
+    # collinear aliases: if C = f(X, P) and P is itself a merge of (X, Y) on the same line,
+    # the simplest explanation is C = f(X, Y)
     for c, (ps, d) in merges.items():
         if len(ps) != 2 or d["residual"] >= opt.exact_fit or d["method"] not in ("linear", "extrapolation"):
             continue
@@ -284,8 +284,8 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
                     merges[c][1].pop("t_by_tensor", None)
                     break
 
-    # segunda vuelta: merges explicados solo a medias (falta algún padre en el conjunto);
-    # no pueden apoyarse en nodos que ya descienden de ellos
+    # second pass: merges only half explained (some parent is missing from the set);
+    # they cannot rely on nodes that already descend from them
     g1 = nx.DiGraph((p, c) for c, (ps, _) in merges.items() for p in ps)
     for c in reps:
         if c in merges:
@@ -294,7 +294,7 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
         cands = candidates(c, down)
         if len(cands) >= 2 and (found := _detect_merge(c, cands, geo, opt, partial=True)):
             merges[c] = found
-    # ciclos entre merges (A padre de B y B padre de A): se descarta el de peor ajuste
+    # cycles between merges (A parent of B and B parent of A): the worst fit is dropped
     g = nx.DiGraph((p, c) for c, (ps, _) in merges.items() for p in ps)
     while True:
         try:
@@ -315,9 +315,9 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
         floats = [i for i in fam if i in reps]
         if not floats:
             continue
-        # 3) raíz. La geometría fija el árbol pero no su orientación (ver README): «centroid»
-        #    toma el nodo no fusionado con menor distancia mediana al resto; «oldest», el más
-        #    antiguo según created_at del Hub.
+        # 3) root. Geometry fixes the tree but not its orientation (see README): "centroid"
+        #    takes the non-merged node with the smallest median distance to the rest; "oldest",
+        #    the oldest by Hub created_at.
         cand_roots = [i for i in floats if i not in merges] or floats
         if by_date and all(dates[i] for i in cand_roots):
             root = min(cand_roots, key=lambda i: dates[i])
@@ -325,13 +325,13 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
             root = min(cand_roots, key=lambda i: np.median([dist[i, j] for j in floats if j != i] or [0]))
         nodes[ids[root]]["root"] = True
 
-        # 4) resto de nodos, de más cerca a más lejos de la raíz: el padre es el nodo más cercano
-        #    que (a) no desciende de C, (b) está más cerca de la raíz y (c) pasa el test de cadena:
-        #    visto desde el candidato P, C no «vuelve» hacia los padres de P (cos(G-P, C-P) ≈ 0)
-        #    y conserva el delta G→P. Dos hermanos entrenados con datos parecidos quedan cerca,
-        #    pero no pasan el test. Una fracción alta de valores idénticos bit a bit es prueba
-        #    directa y lo salta. Un merge queda más cerca de la raíz que sus padres y los
-        #    «atrae»: no se acepta como padre de C si alguno de sus padres puede descender de C.
+        # 4) remaining nodes, nearest to farthest from the root: the parent is the nearest node
+        #    that (a) does not descend from C, (b) is closer to the root and (c) passes the chain
+        #    test: seen from candidate P, C does not "go back" towards P's parents
+        #    (cos(G-P, C-P) ≈ 0) and keeps the G→P delta. Two siblings trained on similar data
+        #    end up close, but fail the test. A high fraction of bit-identical values is direct
+        #    proof and skips it. A merge lies closer to the root than its parents and "attracts"
+        #    them: it is not accepted as parent of C if any of its parents may descend from C.
         parent: dict[int, int] = {}
         order = sorted((i for i in floats if i != root and i not in merges), key=lambda i: dist[root, i])
 
@@ -350,8 +350,8 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
             return dg.in_degree(x) > 0
 
         def plausible_descendant(c: int, a: int) -> bool:
-            """¿Podría A descender de C? (cadena raíz→C→A). Sirve para no colgar a C de un merge
-            cuyos padres aún no están colocados pero derivan de C."""
+            """Could A descend from C? (chain root→C→A). Avoids hanging C under a merge whose
+            parents are not placed yet but derive from C."""
             ar = around(c)
             cos, kept = ar.between_abs[root, a], ar.shared[root, a]
             return bool(np.isfinite(cos) and cos < opt.chain_cos_max and kept >= opt.chain_shared_min
@@ -379,7 +379,7 @@ def reconstruct(fps: list[Fingerprint], opt: Options | None = None) -> Lineage:
                                "frac_tensors_copied": round(s.frac_copied, 3),
                                "lora_like": bool(s.lowrank >= opt.lowrank_min)}))
 
-        # 5) cuantizaciones: el formato lo dice el propio fichero; padre = float más cercano
+        # 5) quantizations: the file itself states the format; parent = nearest float
         for q in (i for i in fam if quant[i]):
             p = min(floats, key=lambda x: dist[q, x], default=None)
             if p is not None:

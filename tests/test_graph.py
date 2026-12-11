@@ -26,7 +26,7 @@ def test_quantizations_and_chains(family):
 
 
 def test_every_documented_edge_is_recovered_ignoring_direction(family):
-    # la dirección de la arista que toca a la raíz no es identificable solo con pesos (ver README)
+    # the direction of the edge touching the root is not identifiable from weights only (see README)
     _, nodes, _, lin = family
     res = evaluate(lin, nodes)
     assert res["undirected"].hits == res["undirected"].total
@@ -37,7 +37,7 @@ def test_every_documented_edge_is_recovered_ignoring_direction(family):
 def test_permuted_copy_is_flagged_not_linked(family):
     _, _, _, lin = family
     assert lin.parents("ft-b-permuted") == []
-    assert any("permutación" in f for f in lin.nodes["ft-b-permuted"]["flags"])
+    assert any("permut" in f for f in lin.nodes["ft-b-permuted"]["flags"])
 
 
 def test_outputs_serialize(family, tmp_path):

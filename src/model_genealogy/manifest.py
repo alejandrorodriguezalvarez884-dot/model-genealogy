@@ -1,4 +1,4 @@
-"""Manifiesto de nodos (modelos a analizar) con su linaje documentado, si se conoce."""
+"""Node manifest (models to analyse) with their documented lineage, if known."""
 
 from __future__ import annotations
 
@@ -13,15 +13,15 @@ class Node:
     id: str
     repo: str | None = None
     revision: str | None = None
-    file: str | None = None  # fichero concreto o patrón (GGUF)
-    path: str | None = None  # directorio local en vez de repo
-    # --- ground truth (opcional) ---
+    file: str | None = None  # specific file or pattern (GGUF)
+    path: str | None = None  # local directory instead of a repo
+    # --- ground truth (optional) ---
     type: str | None = None  # base | finetune | merge | quantization
-    parents: list[str] = field(default_factory=list)  # padres directos dentro del conjunto
-    external_parents: list[str] = field(default_factory=list)  # padres fuera del conjunto
-    alt_parents: list[str] = field(default_factory=list)  # GT revisado: lo que dicen los pesos si contradicen la card
-    parents_unknown: bool = False  # linaje sin documentar: fuera de la métrica de padre
-    base: str | None = None  # raíz de la familia; None = desconocida
+    parents: list[str] = field(default_factory=list)  # direct parents within the set
+    external_parents: list[str] = field(default_factory=list)  # parents outside the set
+    alt_parents: list[str] = field(default_factory=list)  # revised GT: what the weights say when they contradict the card
+    parents_unknown: bool = False  # undocumented lineage: excluded from the parent metric
+    base: str | None = None  # family root; None = unknown
     evidence: str | None = None
     note: str | None = None
 
@@ -39,5 +39,5 @@ def load_manifest(path: str | Path) -> list[Node]:
     for n in nodes:
         missing = [p for p in n.parents if p not in ids]
         if missing:
-            raise ValueError(f"{n.id}: padres no declarados en el manifiesto: {missing}")
+            raise ValueError(f"{n.id}: parents not declared in the manifest: {missing}")
     return nodes

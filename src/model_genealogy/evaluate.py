@@ -1,4 +1,4 @@
-"""Evaluación del grafo reconstruido contra el linaje documentado."""
+"""Evaluation of the reconstructed graph against the documented lineage."""
 
 from __future__ import annotations
 
@@ -18,12 +18,12 @@ class Score:
         return self.hits / self.total if self.total else float("nan")
 
     def __str__(self) -> str:
-        return f"{self.hits}/{self.total} ({100 * self.acc:.1f} %)" if self.total else "n/d"
+        return f"{self.hits}/{self.total} ({100 * self.acc:.1f}%)" if self.total else "n/a"
 
 
 def evaluate(lin: Lineage, nodes: list[Node], revised: bool = False) -> dict:
-    """Métricas frente al ground truth. Con `revised`, en los nodos disputados se da por bueno
-    el padre que indican los pesos (`alt_parents`) en lugar del que dice la model card."""
+    """Metrics against the ground truth. With `revised`, disputed nodes are scored against the
+    parent the weights point to (`alt_parents`) instead of the one stated in the model card."""
     rows, by_type = [], {}
     parent, base, undirected = Score(0, 0), Score(0, 0), Score(0, 0)
     adjacent = {frozenset((e.parent, e.child)) for e in lin.edges}
@@ -39,7 +39,7 @@ def evaluate(lin: Lineage, nodes: list[Node], revised: bool = False) -> dict:
         if scored:
             parent.total += 1
             parent.hits += ok
-            for p in truth:  # aristas recuperadas sin mirar la dirección
+            for p in truth:  # edges recovered ignoring direction
                 undirected.total += 1
                 undirected.hits += frozenset((p, n.id)) in adjacent
             s = by_type.setdefault(n.type, Score(0, 0))
@@ -77,7 +77,7 @@ def evaluate(lin: Lineage, nodes: list[Node], revised: bool = False) -> dict:
 
 
 def card_baseline(nodes: list[Node], card_base: dict[str, list[str]], revised: bool = False) -> Score:
-    """Línea base: tomar como padres lo que declara la etiqueta `base_model` de la card."""
+    """Baseline: take as parents whatever the model card's `base_model` tag declares."""
     by_repo = {}
     for n in nodes:
         if n.repo and not n.file:
@@ -95,26 +95,26 @@ def card_baseline(nodes: list[Node], card_base: dict[str, list[str]], revised: b
 
 def format_report(res: dict, title: str = "") -> str:
     lines = [f"## {title}".rstrip(), ""]
-    lines += ["| Métrica | Resultado |", "|---|---|",
-              f"| Padre directo (conjunto exacto) | {res['parent']} |"]
+    lines += ["| Metric | Result |", "|---|---|",
+              f"| Direct parent (exact set) | {res['parent']} |"]
     for t, s in sorted(res["parent_by_type"].items()):
         lines.append(f"| · {t} | {s} |")
-    lines.append(f"| Aristas recuperadas sin dirección | {res['undirected']} |")
+    lines.append(f"| Edges recovered ignoring direction | {res['undirected']} |")
     c = res["merge_counts"]
     lines += [
-        f"| Modelo base (raíz de la familia) | {res['base']} |",
-        f"| Tipo de derivación | {res['kind']} |",
-        f"| Detección de merges: precisión | {100 * res['merge_precision']:.1f} % (TP {c['tp']}, FP {c['fp']}) |",
-        f"| Detección de merges: recall | {100 * res['merge_recall']:.1f} % (FN {c['fn']}) |",
-        f"| Detección de merges: F1 | {100 * res['merge_f1']:.1f} % |",
-        f"| Padres de merges: Jaccard medio | {res['merge_parent_jaccard']:.3f} |",
+        f"| Base model (family root) | {res['base']} |",
+        f"| Derivation type | {res['kind']} |",
+        f"| Merge detection: precision | {100 * res['merge_precision']:.1f}% (TP {c['tp']}, FP {c['fp']}) |",
+        f"| Merge detection: recall | {100 * res['merge_recall']:.1f}% (FN {c['fn']}) |",
+        f"| Merge detection: F1 | {100 * res['merge_f1']:.1f}% |",
+        f"| Merge parents: mean Jaccard | {res['merge_parent_jaccard']:.3f} |",
     ]
     if res["bytes_total"]:
-        lines.append(f"| Bytes leídos | {res['bytes_read'] / 1e6:.0f} MB de {res['bytes_total'] / 1e9:.0f} GB "
-                     f"({100 * res['bytes_read'] / res['bytes_total']:.2f} %) |")
+        lines.append(f"| Bytes read | {res['bytes_read'] / 1e6:.0f} MB of {res['bytes_total'] / 1e9:.0f} GB "
+                     f"({100 * res['bytes_read'] / res['bytes_total']:.2f}%) |")
     bad = [r for r in res["rows"] if r["parent_ok"] is False]
     if bad:
-        lines += ["", "Fallos en padre directo:", ""]
-        lines += [f"- `{r['id']}`: esperado {r['gt_parents']}, predicho {r['pred_parents']}"
-                  + (" (disputado)" if r["disputed"] else "") for r in bad]
+        lines += ["", "Direct parent misses:", ""]
+        lines += [f"- `{r['id']}`: expected {r['gt_parents']}, predicted {r['pred_parents']}"
+                  + (" (disputed)" if r["disputed"] else "") for r in bad]
     return "\n".join(lines) + "\n"

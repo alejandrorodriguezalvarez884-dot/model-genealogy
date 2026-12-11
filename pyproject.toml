@@ -1,7 +1,7 @@
 [project]
 name = "model-genealogy"
 version = "0.1.0"
-description = "Infiere el linaje de modelos de Hugging Face a partir de muestras de sus pesos"
+description = "Infers the lineage of Hugging Face models from samples of their weights"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
