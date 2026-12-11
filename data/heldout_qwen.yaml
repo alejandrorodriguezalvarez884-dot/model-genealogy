@@ -1,5 +1,8 @@
-# Familia de validación (Qwen2.5-0.5B). Se eligió y se evaluó DESPUÉS de fijar el método y los
-# umbrales sobre la familia Mistral; no se ha ajustado nada mirando estos resultados.
+# Familia de validación (Qwen2.5-0.5B). Se eligió DESPUÉS de fijar el método y los umbrales sobre
+# la familia Mistral. El primer contacto dio 7/17; sus fallos motivaron cambios generales en el
+# método, así que ya no es una validación intacta (ver README).
+name: Qwen2.5-0.5B (validación)
+caveat: "Familia de validación. El primer contacto con el método congelado dio 7/17 padres; los cambios posteriores se hicieron viendo estos fallos."
 nodes:
   - {id: qwen2.5-0.5b, repo: Qwen/Qwen2.5-0.5B, type: base, base: qwen2.5-0.5b}
   - {id: instruct, repo: Qwen/Qwen2.5-0.5B-Instruct, type: finetune, parents: [qwen2.5-0.5b], base: qwen2.5-0.5b, evidence: "card: base_model"}

@@ -6,11 +6,13 @@ import json
 from pathlib import Path
 
 import typer
+import yaml
 
 from .evaluate import card_baseline, evaluate, format_report
 from .fingerprint import get_fingerprint
 from .graph import Options, reconstruct
 from .manifest import load_manifest
+from .showcase import dataset, render_showcase
 from .viz import render_html
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Linaje de modelos a partir de muestras de sus pesos.")
@@ -60,6 +62,22 @@ def build(manifest: Path, out: Path = Path("out"), cache: Path = CACHE,
     sub = f"{len(nodes)} modelos · {read / 1e6:.0f} MB leídos de {total / 1e9:.0f} GB ({100 * read / total:.2f} %) · raíz: {root}"
     page = render_html(lin, out / "graph.html", title, rows, sub)
     typer.echo(f"Grafo: {page}")
+
+
+@app.command()
+def showcase(manifests: list[Path], out: Path = Path("out/index.html"), cache: Path = CACHE,
+             root: str = "oldest", title: str = "Genealogía de modelos a partir de sus pesos"):
+    """Página de presentación: un árbol radial interactivo por manifiesto, en un solo HTML."""
+    sets = []
+    for manifest in manifests:
+        nodes, fps = _fingerprints(manifest, cache)
+        lin = reconstruct(fps, Options(root=root))
+        doc = yaml.safe_load(manifest.read_text()) or {}
+        res = evaluate(lin, nodes) if any(n.type for n in nodes) else None
+        base_file = manifest.with_suffix(".card_base_model.json")
+        card = card_baseline(nodes, json.loads(base_file.read_text())) if res and base_file.exists() else None
+        sets.append(dataset(lin, doc.get("name") or manifest.stem, res, card, doc.get("caveat") or ""))
+    typer.echo(f"Presentación: {render_showcase(sets, out, title)}")
 
 
 @app.command()

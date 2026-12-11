@@ -119,6 +119,17 @@ uv run model-genealogy synthetic /tmp/syn && uv run model-genealogy build /tmp/s
 uv run pytest
 ```
 
+`showcase` genera la página de presentación con todas las familias en un solo HTML:
+
+```bash
+uv run model-genealogy showcase data/ground_truth.yaml data/heldout_qwen.yaml --out out/index.html
+```
+
+Es un árbol radial: la raíz en el centro, el radio es la distancia acumulada entre pesos (escala
+logarítmica) y los padres adicionales de un merge se dibujan como arcos discontinuos. Al pasar por
+un modelo se ilumina su ascendencia y se muestran sus padres, lo que declara la card y, en los
+merges, el reparto por capa entre los dos padres.
+
 `build` calcula o recupera las huellas (`cache/fingerprints/`, clave `nodo@commit`), reconstruye el
 grafo y escribe `lineage.json`, `graph.html` y, si el manifiesto trae linaje, `report.md`. Con la
 caché llena no toca la red. Los modelos con acceso restringido necesitan `hf auth login`.
@@ -149,5 +160,6 @@ nodes:
 | `graph.py` | Reconstrucción del grafo |
 | `evaluate.py` | Métricas frente al linaje documentado |
 | `viz.py` | Grafo en HTML autocontenido |
+| `showcase.py` | Página de presentación: árbol radial interactivo |
 | `synthetic.py` | Familia de juguete con linaje exacto |
 | `data/` | Manifiestos con el linaje documentado y sus fuentes |

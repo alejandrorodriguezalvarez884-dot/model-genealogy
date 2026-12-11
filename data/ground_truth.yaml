@@ -4,6 +4,8 @@
 # `base`: raíz de la familia; `unknown` = sin documentar (se excluye de la métrica de base).
 # En los merges, el `base_model` de mergekit (referencia de TIES/DARE) no cuenta como padre
 # salvo que además figure en la lista de modelos fusionados.
+name: Mistral-7B-v0.1 (desarrollo)
+caveat: "Familia de desarrollo: los umbrales del método se calibraron sobre ella, así que estas cifras no miden generalización."
 nodes:
   # ---------------------------------------------------------------- raíz
   - {id: mistral-7b-v0.1, repo: mistralai/Mistral-7B-v0.1, type: base, base: mistral-7b-v0.1}
