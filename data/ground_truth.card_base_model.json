@@ -1,0 +1,108 @@
+{
+ "biomistral-7b": [],
+ "biomistral-dare": [
+  "BioMistral/BioMistral-7B",
+  "mistralai/Mistral-7B-Instruct-v0.1"
+ ],
+ "biomistral-slerp": [
+  "BioMistral/BioMistral-7B",
+  "mistralai/Mistral-7B-Instruct-v0.1"
+ ],
+ "biomistral-slerp.Q4_K_M": [
+  "BioMistral/BioMistral-7B-SLERP"
+ ],
+ "biomistral-ties": [
+  "mistralai/Mistral-7B-Instruct-v0.1",
+  "BioMistral/BioMistral-7B"
+ ],
+ "biomistral-zephyr-ties": [
+  "mistralai/Mistral-7B-v0.1",
+  "BioMistral/BioMistral-7B",
+  "HuggingFaceH4/zephyr-7b-beta"
+ ],
+ "dolphin-2.2.1": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "instruct-v0.1": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "instruct-v0.2": [],
+ "llama-2-7b": [],
+ "llama-2-7b.Q4_K_M": [
+  "meta-llama/Llama-2-7b-hf"
+ ],
+ "metamath-cybertron-starling": [
+  "Q-bert/MetaMath-Cybertron",
+  "berkeley-nest/Starling-LM-7B-alpha"
+ ],
+ "mistral-7b-v0.1": [],
+ "mistral-7b-v0.1.Q2_K": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "mistral-7b-v0.1.Q4_K_M": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "mistral-7b-v0.1.Q8_0": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "mistral-7b-v0.2": [],
+ "mistral-ft-optimized": [],
+ "neural-chat-v3-1": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "neural-chat-v3-1.Q4_K_M": [
+  "Intel/neural-chat-7b-v3-1"
+ ],
+ "neural-chat-v3-3": [
+  "Intel/neural-chat-7b-v3-1"
+ ],
+ "neuralhermes-2.5": [
+  "teknium/OpenHermes-2.5-Mistral-7B"
+ ],
+ "neuralhermes-2.5.Q4_K_M": [
+  "mlabonne/NeuralHermes-2.5-Mistral-7B"
+ ],
+ "neuralpipe-slerp": [
+  "OpenPipe/mistral-ft-optimized-1218",
+  "mlabonne/NeuralHermes-2.5-Mistral-7B"
+ ],
+ "nous-hermes-2-dpo": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "oh25-nc31-ties": [],
+ "oh25-nc33-slerp": [
+  "teknium/OpenHermes-2.5-Mistral-7B",
+  "Intel/neural-chat-7b-v3-3"
+ ],
+ "openchat-3.5": [],
+ "openhermes-2.5": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "openhermes-2.5.Q5_K_M": [
+  "teknium/OpenHermes-2.5-Mistral-7B"
+ ],
+ "quantfactory-neural-chat.Q4_K_M": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "sft-alpha": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "sft-beta": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "starling-alpha": [],
+ "ties-merged7b": [
+  "mlabonne/NeuralHermes-2.5-Mistral-7B",
+  "mistralai/Mistral-7B-v0.1",
+  "OpenPipe/mistral-ft-optimized-1218"
+ ],
+ "zephyr-alpha": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "zephyr-beta": [
+  "mistralai/Mistral-7B-v0.1"
+ ],
+ "zephyr-beta.Q4_K_M": [
+  "HuggingFaceH4/zephyr-7b-beta"
+ ]
+}

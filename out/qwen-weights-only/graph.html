@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familia Qwen2.5-0.5B (validación): solo pesos</title>
+<style>
+:root{--surface:#fff;--plane:#f9f9f9;--ink:#191919;--ink2:#666;--grid:#e4e4e4;--ft:#257de0;--merge:#f47230;--quant:#00b894;--crit:#dc3c3d}
+@media (prefers-color-scheme:dark){:root{--surface:#191919;--plane:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;--grid:#383838;--ft:#338ced;--merge:#e76624;--quant:#00a888}}
+*{box-sizing:border-box}body{margin:0;background:var(--plane);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1500px;margin:0 auto;padding:24px}h1{font-size:20px;margin:0 0 2px}p.sub{margin:0 0 14px;color:var(--ink2)}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px;color:var(--ink2);font-size:13px}
+.key{display:inline-flex;align-items:center;gap:6px}.key svg{flex:none}
+button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:4px 10px;cursor:pointer}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:10px;padding:12px}.scroll{overflow:auto}
+.edge{fill:none;stroke-width:1.5;opacity:.75}.edge.finetune{stroke:var(--ft)}.edge.merge{stroke:var(--merge);stroke-dasharray:6 3}
+.edge.quantization{stroke:var(--quant);stroke-dasharray:1.5 3.5;stroke-linecap:round}
+.node circle,.node rect:not(.hit),.node path{stroke:var(--surface);stroke-width:2}.node.base circle{fill:var(--ink)}
+.node.finetune circle{fill:var(--ft)}.node.merge path{fill:var(--merge)}.node.quantization rect:not(.hit){fill:var(--quant)}
+.node text{fill:var(--ink);font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}.node .flag{fill:var(--crit);font-weight:600}.key .node rect{fill:var(--quant)}.node .hit{fill:transparent;stroke:none;cursor:pointer}
+.node.wrong circle,.node.wrong path,.node.wrong rect:not(.hit){stroke:var(--crit)}
+svg.dim .edge{opacity:.12}svg.dim .node{opacity:.3}svg.dim .edge.on{opacity:1;stroke-width:2.2}svg.dim .node.on{opacity:1}
+#panel h2{font-size:14px;margin:0 0 6px;word-break:break-all}#panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+#panel dt{color:var(--ink2)}#panel dd{margin:0;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--ink2);font-weight:500}[hidden]{display:none}
+</style></head><body><main>
+<h1>Familia Qwen2.5-0.5B (validación): solo pesos</h1><p class="sub">20 modelos · 235 MB leídos de 20 GB (1.20 %) · raíz: centroid</p>
+<div class="bar">
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge finetune"/></svg>fine-tune</span>
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge merge"/></svg>merge (varios padres)</span>
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge quantization"/></svg>cuantización</span>
+<span class="key"><svg width="12" height="12" class="node base"><circle cx="6" cy="6" r="5"/></svg>raíz de familia</span>
+<span class="key" style="color:var(--crit);font-weight:600">≠ card</span><span>padre inferido distinto del documentado</span>
+<button id="toggle" type="button">Ver como tabla</button></div>
+<div class="wrap"><div class="card scroll" id="graph"><svg viewBox="0 0 1003 302" width="1003" height="302" role="img" aria-label="Familia Qwen2.5-0.5B (validación): solo pesos">
+<path class="edge finetune" data-a="instruct" data-b="unsloth-instruct" d="M30.0,125.0 C149.0,125.0 149.0,190.0 268.0,190.0"/>
+<path class="edge merge" data-a="instruct" data-b="slerp-base-instruct" d="M30.0,125.0 C274.0,125.0 274.0,125.0 518.0,125.0"/>
+<path class="edge merge" data-a="qwen2.5-0.5b" data-b="slerp-base-instruct" d="M280.0,112.0 C399.0,112.0 399.0,125.0 518.0,125.0"/>
+<path class="edge merge" data-a="instruct" data-b="linear-instruct-qwen2" d="M30.0,125.0 C149.0,125.0 149.0,242.0 268.0,242.0"/>
+<path class="edge merge" data-a="qwen2-instruct" data-b="linear-instruct-qwen2" d="M30.0,151.0 C149.0,151.0 149.0,242.0 268.0,242.0"/>
+<path class="edge merge" data-a="instruct" data-b="minus2" d="M30.0,125.0 C149.0,125.0 149.0,268.0 268.0,268.0"/>
+<path class="edge merge" data-a="qwen2-instruct" data-b="minus2" d="M30.0,151.0 C149.0,151.0 149.0,268.0 268.0,268.0"/>
+<path class="edge merge" data-a="coder-instruct" data-b="focused-coder" d="M530.0,177.0 C649.0,177.0 649.0,164.0 768.0,164.0"/>
+<path class="edge merge" data-a="instruct" data-b="focused-coder" d="M30.0,125.0 C399.0,125.0 399.0,164.0 768.0,164.0"/>
+<path class="edge finetune" data-a="instruct" data-b="abliterated-v3" d="M30.0,125.0 C149.0,125.0 149.0,34.0 268.0,34.0"/>
+<path class="edge finetune" data-a="instruct" data-b="qwen2.5-0.5b" d="M30.0,125.0 C149.0,125.0 149.0,112.0 268.0,112.0"/>
+<path class="edge finetune" data-a="qwen2.5-0.5b" data-b="nuextract-tiny" d="M280.0,112.0 C399.0,112.0 399.0,151.0 518.0,151.0"/>
+<path class="edge finetune" data-a="instruct" data-b="spatiallm" d="M30.0,125.0 C149.0,125.0 149.0,138.0 268.0,138.0"/>
+<path class="edge finetune" data-a="instruct" data-b="vikhr" d="M30.0,125.0 C149.0,125.0 149.0,216.0 268.0,216.0"/>
+<path class="edge finetune" data-a="instruct" data-b="coder" d="M30.0,125.0 C149.0,125.0 149.0,60.0 268.0,60.0"/>
+<path class="edge finetune" data-a="instruct" data-b="ties-instruct-coder" d="M30.0,125.0 C149.0,125.0 149.0,164.0 268.0,164.0"/>
+<path class="edge finetune" data-a="ties-instruct-coder" data-b="coder-instruct" d="M280.0,164.0 C399.0,164.0 399.0,177.0 518.0,177.0"/>
+<path class="edge quantization" data-a="slerp-base-instruct" data-b="instruct.q4_k_m" d="M530.0,125.0 C649.0,125.0 649.0,112.0 768.0,112.0"/>
+<path class="edge quantization" data-a="slerp-base-instruct" data-b="instruct.q8_0" d="M530.0,125.0 C649.0,125.0 649.0,138.0 768.0,138.0"/>
+<path class="edge quantization" data-a="instruct" data-b="instruct.bartowski.Q4_K_M" d="M30.0,125.0 C149.0,125.0 149.0,86.0 268.0,86.0"/>
+<path class="edge quantization" data-a="coder-instruct" data-b="coder-instruct.Q4_K_M" d="M530.0,177.0 C649.0,177.0 649.0,190.0 768.0,190.0"/>
+<g class="node finetune" data-id="qwen2.5-0.5b" tabindex="0"><circle cx="274.0" cy="112.0" r="5"/><text x="285.0" y="116.0">qwen2.5-0.5b<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="99.0" width="205" height="26"/></g>
+<g class="node base wrong" data-id="instruct" tabindex="0"><circle cx="24.0" cy="125.0" r="6"/><text x="35.0" y="129.0">instruct<tspan class="flag"> ≠ card</tspan></text><rect class="hit" x="14.0" y="112.0" width="205" height="26"/></g>
+<g class="node finetune wrong" data-id="coder" tabindex="0"><circle cx="274.0" cy="60.0" r="5"/><text x="285.0" y="64.0">coder<tspan class="flag"> ≠ card</tspan></text><rect class="hit" x="264.0" y="47.0" width="205" height="26"/></g>
+<g class="node finetune wrong" data-id="coder-instruct" tabindex="0"><circle cx="524.0" cy="177.0" r="5"/><text x="535.0" y="181.0">coder-instruct<tspan class="flag"> ≠ card</tspan></text><rect class="hit" x="514.0" y="164.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="nuextract-tiny" tabindex="0"><circle cx="524.0" cy="151.0" r="5"/><text x="535.0" y="155.0">nuextract-tiny<tspan class="flag"></tspan></text><rect class="hit" x="514.0" y="138.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="unsloth-instruct" tabindex="0"><circle cx="274.0" cy="190.0" r="5"/><text x="285.0" y="194.0">unsloth-instruct<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="177.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="vikhr" tabindex="0"><circle cx="274.0" cy="216.0" r="5"/><text x="285.0" y="220.0">vikhr<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="203.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="abliterated-v3" tabindex="0"><circle cx="274.0" cy="34.0" r="5"/><text x="285.0" y="38.0">abliterated-v3<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="21.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="spatiallm" tabindex="0"><circle cx="274.0" cy="138.0" r="5"/><text x="285.0" y="142.0">spatiallm<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="125.0" width="205" height="26"/></g>
+<g class="node merge" data-id="slerp-base-instruct" tabindex="0"><path d="M524.0,118.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="535.0" y="129.0">slerp-base-instruct<tspan class="flag"></tspan></text><rect class="hit" x="514.0" y="112.0" width="205" height="26"/></g>
+<g class="node finetune wrong" data-id="ties-instruct-coder" tabindex="0"><circle cx="274.0" cy="164.0" r="5"/><text x="285.0" y="168.0">ties-instruct-coder<tspan class="flag"> ≠ card</tspan></text><rect class="hit" x="264.0" y="151.0" width="205" height="26"/></g>
+<g class="node merge" data-id="linear-instruct-qwen2" tabindex="0"><path d="M274.0,235.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="285.0" y="246.0">linear-instruct-qwen2<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="229.0" width="205" height="26"/></g>
+<g class="node merge" data-id="minus2" tabindex="0"><path d="M274.0,261.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="285.0" y="272.0">minus2<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="255.0" width="205" height="26"/></g>
+<g class="node merge" data-id="focused-coder" tabindex="0"><path d="M774.0,157.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="785.0" y="168.0">focused-coder<tspan class="flag"></tspan></text><rect class="hit" x="764.0" y="151.0" width="205" height="26"/></g>
+<g class="node quantization wrong" data-id="instruct.q4_k_m" tabindex="0"><rect x="769.0" y="107.0" width="10" height="10" rx="2"/><text x="785.0" y="116.0">instruct.q4_k_m<tspan class="flag"> ≠ card</tspan></text><rect class="hit" x="764.0" y="99.0" width="205" height="26"/></g>
+<g class="node quantization wrong" data-id="instruct.q8_0" tabindex="0"><rect x="769.0" y="133.0" width="10" height="10" rx="2"/><text x="785.0" y="142.0">instruct.q8_0<tspan class="flag"> ≠ card</tspan></text><rect class="hit" x="764.0" y="125.0" width="205" height="26"/></g>
+<g class="node quantization" data-id="instruct.bartowski.Q4_K_M" tabindex="0"><rect x="269.0" y="81.0" width="10" height="10" rx="2"/><text x="285.0" y="90.0">instruct.bartowski.Q4_K_M<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="73.0" width="205" height="26"/></g>
+<g class="node quantization" data-id="coder-instruct.Q4_K_M" tabindex="0"><rect x="769.0" y="185.0" width="10" height="10" rx="2"/><text x="785.0" y="194.0">coder-instruct.Q4_K_M<tspan class="flag"></tspan></text><rect class="hit" x="764.0" y="177.0" width="205" height="26"/></g>
+<g class="node base" data-id="qwen2-instruct" tabindex="0"><circle cx="24.0" cy="151.0" r="6"/><text x="35.0" y="155.0">qwen2-instruct<tspan class="flag"></tspan></text><rect class="hit" x="14.0" y="138.0" width="205" height="26"/></g>
+<g class="node base" data-id="smollm2-360m" tabindex="0"><circle cx="24.0" cy="177.0" r="6"/><text x="35.0" y="181.0">smollm2-360m<tspan class="flag"></tspan></text><rect class="hit" x="14.0" y="164.0" width="205" height="26"/></g>
+</svg></div>
+<aside class="card" id="panel"><h2>Pasa el cursor por un modelo</h2><dl></dl></aside></div>
+<div class="card scroll" id="table" hidden><table><thead><tr><th>Modelo</th><th>Tipo</th><th>Padres inferidos</th><th>Distancia</th><th>Padres documentados</th><th>Avisos</th></tr></thead><tbody>
+<tr><td>qwen2.5-0.5b</td><td>fine-tune</td><td>instruct</td><td>0.0767</td><td>—</td><td></td></tr>
+<tr><td>instruct</td><td>raíz</td><td>—</td><td>—</td><td>qwen2.5-0.5b ✗</td><td></td></tr>
+<tr><td>coder</td><td>fine-tune</td><td>instruct</td><td>0.8763</td><td>qwen2.5-0.5b ✗</td><td></td></tr>
+<tr><td>coder-instruct</td><td>fine-tune</td><td>ties-instruct-coder</td><td>0.371</td><td>coder ✗</td><td></td></tr>
+<tr><td>nuextract-tiny</td><td>fine-tune</td><td>qwen2.5-0.5b</td><td>0.0075</td><td>qwen2.5-0.5b</td><td></td></tr>
+<tr><td>unsloth-instruct</td><td>fine-tune</td><td>instruct</td><td>0.0</td><td>instruct</td><td>pesos idénticos a instruct (resubida)</td></tr>
+<tr><td>vikhr</td><td>fine-tune</td><td>instruct</td><td>0.2229</td><td>instruct</td><td></td></tr>
+<tr><td>abliterated-v3</td><td>fine-tune</td><td>instruct</td><td>0.0</td><td>instruct</td><td></td></tr>
+<tr><td>spatiallm</td><td>fine-tune</td><td>instruct</td><td>0.2221</td><td>instruct</td><td></td></tr>
+<tr><td>slerp-base-instruct</td><td>merge</td><td>instruct, qwen2.5-0.5b</td><td>0.0143, 0.0571</td><td>instruct, qwen2.5-0.5b</td><td></td></tr>
+<tr><td>ties-instruct-coder</td><td>fine-tune</td><td>instruct</td><td>0.8977</td><td>coder-instruct, instruct ✗</td><td></td></tr>
+<tr><td>linear-instruct-qwen2</td><td>merge</td><td>instruct, qwen2-instruct</td><td>0.5334, 1.1013</td><td>instruct, qwen2-instruct</td><td></td></tr>
+<tr><td>minus2</td><td>merge</td><td>instruct, qwen2-instruct</td><td>0.9241, 1.9063</td><td>instruct, qwen2-instruct</td><td></td></tr>
+<tr><td>focused-coder</td><td>merge</td><td>coder-instruct, instruct</td><td>0.3116, 1.2693</td><td>coder-instruct, instruct</td><td></td></tr>
+<tr><td>instruct.q4_k_m</td><td>cuantización</td><td>slerp-base-instruct</td><td>0.4119</td><td>instruct ✗</td><td></td></tr>
+<tr><td>instruct.q8_0</td><td>cuantización</td><td>slerp-base-instruct</td><td>0.4103</td><td>instruct ✗</td><td></td></tr>
+<tr><td>instruct.bartowski.Q4_K_M</td><td>cuantización</td><td>instruct</td><td>0.0439</td><td>instruct</td><td></td></tr>
+<tr><td>coder-instruct.Q4_K_M</td><td>cuantización</td><td>coder-instruct</td><td>0.0449</td><td>coder-instruct</td><td></td></tr>
+<tr><td>qwen2-instruct</td><td>raíz</td><td>—</td><td>—</td><td>—</td><td></td></tr>
+<tr><td>smollm2-360m</td><td>raíz</td><td>—</td><td>—</td><td>—</td><td></td></tr>
+</tbody></table></div>
+</main><script>
+const info={"qwen2.5-0.5b": {"tipo": "fine-tune", "padres": ["instruct"], "repo": "Qwen/Qwen2.5-0.5B", "distancia": [0.0767], "detalle": {"lowrank_energy": 0.379, "frac_equal": 0.024, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": [], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "instruct": {"tipo": "raíz", "padres": [], "repo": "Qwen/Qwen2.5-0.5B-Instruct", "distancia": [], "detalle": {}, "avisos": [], "documentado": ["qwen2.5-0.5b"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "coder": {"tipo": "fine-tune", "padres": ["instruct"], "repo": "Qwen/Qwen2.5-Coder-0.5B", "distancia": [0.8763], "detalle": {"lowrank_energy": 0.429, "frac_equal": 0.002, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["qwen2.5-0.5b"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "coder-instruct": {"tipo": "fine-tune", "padres": ["ties-instruct-coder"], "repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct", "distancia": [0.371], "detalle": {"lowrank_energy": 0.383, "frac_equal": 0.233, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["coder"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "nuextract-tiny": {"tipo": "fine-tune", "padres": ["qwen2.5-0.5b"], "repo": "numind/NuExtract-1.5-tiny", "distancia": [0.0075], "detalle": {"lowrank_energy": 0.438, "frac_equal": 0.821, "frac_tensors_copied": 0.018, "lora_like": false}, "avisos": [], "documentado": ["qwen2.5-0.5b"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "unsloth-instruct": {"tipo": "fine-tune", "padres": ["instruct"], "repo": "unsloth/Qwen2.5-0.5B-Instruct", "distancia": [0.0], "detalle": {"identical": true, "frac_equal": 1.0, "lowrank_energy": 0.0, "lora_like": false}, "avisos": ["pesos idénticos a instruct (resubida)"], "documentado": ["instruct"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "vikhr": {"tipo": "fine-tune", "padres": ["instruct"], "repo": "Vikhrmodels/Vikhr-Qwen-2.5-0.5b-Instruct", "distancia": [0.2229], "detalle": {"lowrank_energy": 0.554, "frac_equal": 0.027, "frac_tensors_copied": 0.018, "lora_like": false}, "avisos": [], "documentado": ["instruct"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "abliterated-v3": {"tipo": "fine-tune", "padres": ["instruct"], "repo": "huihui-ai/Qwen2.5-0.5B-Instruct-abliterated-v3", "distancia": [0.0], "detalle": {"lowrank_energy": 0.999, "frac_equal": 0.79, "frac_tensors_copied": 0.754, "lora_like": true}, "avisos": [], "documentado": ["instruct"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "spatiallm": {"tipo": "fine-tune", "padres": ["instruct"], "repo": "manycore-research/SpatialLM-Qwen-0.5B", "distancia": [0.2221], "detalle": {"lowrank_energy": 0.513, "frac_equal": 0.01, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["instruct"], "nota": null, "leído": "19.8 MB de 2.02 GB"}, "slerp-base-instruct": {"tipo": "merge", "padres": ["instruct", "qwen2.5-0.5b"], "repo": "mergekit-community/mergekit-slerp-lxmmvuv", "distancia": [0.0143, 0.0571], "detalle": {"method": "linear", "between": -0.993, "mask": 1.022, "residual": 0.076, "weights": [0.785, 0.215], "t_spread": 0.1252}, "avisos": [], "documentado": ["instruct", "qwen2.5-0.5b"], "nota": null, "leído": "10.1 MB de 1.26 GB"}, "ties-instruct-coder": {"tipo": "fine-tune", "padres": ["instruct"], "repo": "MergekitCloud/mergekit-125", "distancia": [0.8977], "detalle": {"lowrank_energy": 0.428, "frac_equal": 0.23, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["coder-instruct", "instruct"], "nota": null, "leído": "10.0 MB de 0.99 GB"}, "linear-instruct-qwen2": {"tipo": "merge", "padres": ["instruct", "qwen2-instruct"], "repo": "mergekit-community/mergekit-linear-qtqmpco", "distancia": [0.5334, 1.1013], "detalle": {"method": "linear", "between": -1.0, "mask": 1.001, "residual": 0.004, "weights": [0.667, 0.333], "t_spread": 0.0}, "avisos": [], "documentado": ["instruct", "qwen2-instruct"], "nota": null, "leído": "10.1 MB de 1.26 GB"}, "minus2": {"tipo": "merge", "padres": ["instruct", "qwen2-instruct"], "repo": "mergekit-community/Qwen2.5Minus2-0.5B-Instruct", "distancia": [0.9241, 1.9063], "detalle": {"method": "extrapolation", "between": 1.0, "mask": 1.001, "residual": 0.004, "weights": [2.0, -1.0], "t_spread": 0.0001}, "avisos": [], "documentado": ["instruct", "qwen2-instruct"], "nota": "extrapolación con peso negativo", "leído": "10.1 MB de 1.26 GB"}, "focused-coder": {"tipo": "merge", "padres": ["coder-instruct", "instruct"], "repo": "djuna-test-lab/QwenFocusedCoder", "distancia": [0.3116, 1.2693], "detalle": {"method": "extrapolation", "between": 1.0, "mask": 1.001, "residual": 0.001, "weights": [1.333, -0.333], "t_spread": 0.0}, "avisos": [], "documentado": ["coder-instruct", "instruct"], "nota": "extrapolación con peso negativo", "leído": "10.1 MB de 1.26 GB"}, "instruct.q4_k_m": {"tipo": "cuantización", "padres": ["slerp-base-instruct"], "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF", "distancia": [0.4119], "detalle": {"quant_types": ["Q4_K", "Q5_0", "Q6_K", "Q8_0"]}, "avisos": [], "documentado": ["instruct"], "nota": null, "leído": "16.3 MB de 0.49 GB"}, "instruct.q8_0": {"tipo": "cuantización", "padres": ["slerp-base-instruct"], "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF", "distancia": [0.4103], "detalle": {"quant_types": ["Q8_0"]}, "avisos": [], "documentado": ["instruct"], "nota": null, "leído": "17.8 MB de 0.68 GB"}, "instruct.bartowski.Q4_K_M": {"tipo": "cuantización", "padres": ["instruct"], "repo": "bartowski/Qwen2.5-0.5B-Instruct-GGUF", "distancia": [0.0439], "detalle": {"quant_types": ["Q4_K", "Q5_0", "Q6_K", "Q8_0"]}, "avisos": [], "documentado": ["instruct"], "nota": null, "leído": "16.2 MB de 0.40 GB"}, "coder-instruct.Q4_K_M": {"tipo": "cuantización", "padres": ["coder-instruct"], "repo": "bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF", "distancia": [0.0449], "detalle": {"quant_types": ["Q4_K", "Q5_0", "Q6_K", "Q8_0"]}, "avisos": [], "documentado": ["coder-instruct"], "nota": null, "leído": "16.0 MB de 0.40 GB"}, "qwen2-instruct": {"tipo": "raíz", "padres": [], "repo": "Qwen/Qwen2-0.5B-Instruct", "distancia": [], "detalle": {}, "avisos": [], "documentado": [], "nota": "generación anterior: relación con Qwen2.5 sin documentar", "leído": "10.0 MB de 0.99 GB"}, "smollm2-360m": {"tipo": "raíz", "padres": [], "repo": "HuggingFaceTB/SmolLM2-360M", "distancia": [], "detalle": {}, "avisos": [], "documentado": [], "nota": "control negativo", "leído": "8.9 MB de 0.72 GB"}},svg=document.querySelector('#graph svg'),panel=document.getElementById('panel');
+const fmt=v=>Array.isArray(v)?(v.length?v.join(', '):'—'):(v&&typeof v==='object'?Object.entries(v).map(([k,x])=>k+': '+(Array.isArray(x)?x.join(' / '):x)).join(' · '):(v??'—'));
+function show(id){const i=info[id];panel.querySelector('h2').textContent=id;const dl=panel.querySelector('dl');dl.textContent='';
+ for(const[k,v]of Object.entries(i)){if(v==null||(Array.isArray(v)&&!v.length&&k!=='padres')||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length))continue;
+  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=fmt(v);dl.append(dt,dd)}
+ svg.classList.add('dim');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const keep=new Set([id]);
+ svg.querySelectorAll('.edge').forEach(e=>{if(e.dataset.a===id||e.dataset.b===id){e.classList.add('on');keep.add(e.dataset.a);keep.add(e.dataset.b)}});
+ svg.querySelectorAll('.node').forEach(n=>{if(keep.has(n.dataset.id))n.classList.add('on')})}
+svg.querySelectorAll('.node').forEach(n=>{n.addEventListener('mouseenter',()=>show(n.dataset.id));n.addEventListener('focus',()=>show(n.dataset.id));n.addEventListener('click',()=>show(n.dataset.id))});
+svg.addEventListener('mouseleave',()=>svg.classList.remove('dim'));
+document.getElementById('toggle').onclick=e=>{const t=document.getElementById('table'),g=document.querySelector('.wrap');t.hidden=!t.hidden;g.hidden=!t.hidden;e.target.textContent=t.hidden?'Ver como tabla':'Ver como grafo'};
+</script></body></html>

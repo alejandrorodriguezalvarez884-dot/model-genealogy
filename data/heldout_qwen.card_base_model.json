@@ -1,0 +1,64 @@
+{
+ "abliterated-v3": [
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "coder": [
+  "Qwen/Qwen2.5-0.5B"
+ ],
+ "coder-instruct": [
+  "Qwen/Qwen2.5-Coder-0.5B"
+ ],
+ "coder-instruct.Q4_K_M": [
+  "Qwen/Qwen2.5-Coder-0.5B-Instruct"
+ ],
+ "focused-coder": [
+  "Qwen/Qwen2.5-0.5B-Instruct",
+  "Qwen/Qwen2.5-Coder-0.5B-Instruct"
+ ],
+ "instruct": [
+  "Qwen/Qwen2.5-0.5B"
+ ],
+ "instruct.bartowski.Q4_K_M": [
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "instruct.q4_k_m": [
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "instruct.q8_0": [
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "linear-instruct-qwen2": [
+  "Qwen/Qwen2-0.5B-Instruct",
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "minus2": [
+  "Qwen/Qwen2-0.5B-Instruct",
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "nuextract-tiny": [
+  "Qwen/Qwen2.5-0.5B"
+ ],
+ "qwen2-instruct": [
+  "Qwen/Qwen2-0.5B"
+ ],
+ "qwen2.5-0.5b": [],
+ "slerp-base-instruct": [
+  "Qwen/Qwen2.5-0.5B",
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "smollm2-360m": [],
+ "spatiallm": [
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "ties-instruct-coder": [
+  "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "Qwen/Qwen2.5-0.5B-Instruct",
+  "Qwen/Qwen2.5-0.5B"
+ ],
+ "unsloth-instruct": [
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ],
+ "vikhr": [
+  "Qwen/Qwen2.5-0.5B-Instruct"
+ ]
+}

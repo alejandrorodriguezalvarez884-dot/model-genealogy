@@ -1,0 +1,29 @@
+[project]
+name = "model-genealogy"
+version = "0.1.0"
+description = "Infiere el linaje de modelos de Hugging Face a partir de muestras de sus pesos"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "gguf>=0.19.0",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.7.0",
+    "networkx>=3.7",
+    "numpy>=2.5.5",
+    "pyyaml>=6.0.4",
+    "scipy>=1.18.1",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+model-genealogy = "model_genealogy.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]

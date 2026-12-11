@@ -1,0 +1,89 @@
+# Ground truth de la familia Mistral-7B-v0.1 (verificado contra el Hub el 2026-12-11).
+# `parents`: padres directos dentro del conjunto. `external_parents`: padres documentados que
+# no están en el conjunto (el nodo se excluye de la métrica de padre directo).
+# `base`: raíz de la familia; `unknown` = sin documentar (se excluye de la métrica de base).
+# En los merges, el `base_model` de mergekit (referencia de TIES/DARE) no cuenta como padre
+# salvo que además figure en la lista de modelos fusionados.
+nodes:
+  # ---------------------------------------------------------------- raíz
+  - {id: mistral-7b-v0.1, repo: mistralai/Mistral-7B-v0.1, type: base, base: mistral-7b-v0.1}
+
+  # ---------------------------------------------------------------- fine-tunes directos
+  - {id: instruct-v0.1, repo: mistralai/Mistral-7B-Instruct-v0.1, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: base_model mistralai/Mistral-7B-v0.1"}
+  - {id: sft-beta, repo: HuggingFaceH4/mistral-7b-sft-beta, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: fine-tuned version of Mistral-7B-v0.1 on UltraChat"}
+  - {id: sft-alpha, repo: HuggingFaceH4/mistral-7b-sft-alpha, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: fine-tuned version of Mistral-7B-v0.1 on UltraChat"}
+  - {id: openhermes-2.5, repo: teknium/OpenHermes-2.5-Mistral-7B, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: base_model mistralai/Mistral-7B-v0.1"}
+  - {id: neural-chat-v3-1, repo: Intel/neural-chat-7b-v3-1, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: fine-tuned on mistralai/Mistral-7B-v0.1"}
+  - {id: dolphin-2.2.1, repo: dphn/dolphin-2.2.1-mistral-7b, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: base_model mistralai/Mistral-7B-v0.1"}
+  - {id: nous-hermes-2-dpo, repo: NousResearch/Nous-Hermes-2-Mistral-7B-DPO, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     alt_parents: [openhermes-2.5], evidence: "card: base_model mistralai/Mistral-7B-v0.1",
+     note: "disputado: el 60 % de los pesos muestreados son idénticos bit a bit a OpenHermes-2.5"}
+  - {id: openchat-3.5, repo: openchat/openchat_3.5, revision: refs/pr/48, type: finetune, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: base_model mistralai/Mistral-7B-v0.1"}
+
+  # ---------------------------------------------------------------- fine-tunes de fine-tunes
+  - {id: zephyr-beta, repo: HuggingFaceH4/zephyr-7b-beta, type: finetune, parents: [sft-beta], base: mistral-7b-v0.1,
+     evidence: "Zephyr (arXiv 2310.16944) y alignment-handbook: dDPO a partir del checkpoint dSFT",
+     note: "la etiqueta base_model de la card apunta a Mistral-7B-v0.1, no al padre directo"}
+  - {id: zephyr-alpha, repo: HuggingFaceH4/zephyr-7b-alpha, type: finetune, parents: [sft-alpha], base: mistral-7b-v0.1,
+     evidence: "mismo proceso dSFT -> dDPO que zephyr-beta"}
+  - {id: neuralhermes-2.5, repo: mlabonne/NeuralHermes-2.5-Mistral-7B, type: finetune, parents: [openhermes-2.5], base: mistral-7b-v0.1,
+     evidence: "card: base_model teknium/OpenHermes-2.5-Mistral-7B (DPO)"}
+  - {id: neural-chat-v3-3, repo: Intel/neural-chat-7b-v3-3, type: finetune, parents: [neural-chat-v3-1], base: mistral-7b-v0.1,
+     alt_parents: [mistral-7b-v0.1], evidence: "card: base_model Intel/neural-chat-7b-v3-1",
+     note: "disputado: su delta respecto a la base es casi ortogonal al de v3-1 (cos 0,13) y está más lejos de v3-1 que de la base"}
+  - {id: starling-alpha, repo: berkeley-nest/Starling-LM-7B-alpha, type: finetune, parents: [openchat-3.5], base: mistral-7b-v0.1,
+     evidence: "card: Finetuned from model Openchat 3.5"}
+  - {id: biomistral-7b, repo: BioMistral/BioMistral-7B, revision: refs/pr/16, type: finetune, parents: [instruct-v0.1], base: mistral-7b-v0.1,
+     evidence: "card: further pre-trained from Mistral-7B-Instruct-v0.1",
+     note: "main solo tiene .bin; se usa la conversión a safetensors de SFconvertbot (PR 16)"}
+
+  # ---------------------------------------------------------------- merges
+  - {id: biomistral-slerp, repo: BioMistral/BioMistral-7B-SLERP, type: merge, parents: [instruct-v0.1, biomistral-7b], base: mistral-7b-v0.1,
+     evidence: "card: mergekit slerp"}
+  - {id: biomistral-ties, repo: BioMistral/BioMistral-7B-TIES, type: merge, parents: [instruct-v0.1, biomistral-7b], base: mistral-7b-v0.1,
+     evidence: "card: mergekit ties, density 0.5"}
+  - {id: biomistral-dare, repo: BioMistral/BioMistral-7B-DARE, type: merge, parents: [instruct-v0.1, biomistral-7b], base: mistral-7b-v0.1,
+     evidence: "card: mergekit dare_ties, density 0.5"}
+  - {id: biomistral-zephyr-ties, repo: arcee-ai/BioMistral-merged-zephyr, type: merge, parents: [zephyr-beta, biomistral-7b], base: mistral-7b-v0.1,
+     evidence: "card: mergekit ties sobre base Mistral-7B-v0.1"}
+  - {id: oh25-nc31-ties, repo: Weyaxi/OpenHermes-2.5-neural-chat-7b-v3-1-7B, type: merge, parents: [openhermes-2.5, neural-chat-v3-1], base: mistral-7b-v0.1,
+     evidence: "card: merge de OpenHermes-2.5 y neural-chat-7b-v3-1 con ties"}
+  - {id: oh25-nc33-slerp, repo: Weyaxi/OpenHermes-2.5-neural-chat-v3-3-Slerp, type: merge, parents: [openhermes-2.5, neural-chat-v3-3], base: mistral-7b-v0.1,
+     evidence: "card: mergekit slerp"}
+  - {id: metamath-cybertron-starling, repo: Q-bert/MetaMath-Cybertron-Starling, type: merge, parents: [starling-alpha],
+     external_parents: [Q-bert/MetaMath-Cybertron], base: mistral-7b-v0.1, evidence: "card: base_model (slerp)"}
+  - {id: mistral-ft-optimized, repo: OpenPipe/mistral-ft-optimized-1218, type: merge, parents: [oh25-nc33-slerp, metamath-cybertron-starling], base: mistral-7b-v0.1,
+     evidence: "card: mergekit slerp"}
+  - {id: neuralpipe-slerp, repo: mlabonne/NeuralPipe-7B-slerp, type: merge, parents: [mistral-ft-optimized, neuralhermes-2.5], base: mistral-7b-v0.1,
+     evidence: "card: mergekit slerp"}
+  - {id: ties-merged7b, repo: ayoubkirouane/Mistral-TIES-Merged7B, type: merge, parents: [mistral-ft-optimized, neuralhermes-2.5], base: mistral-7b-v0.1,
+     evidence: "card: mergekit ties sobre base Mistral-7B-v0.1"}
+
+  # ---------------------------------------------------------------- cuantizaciones GGUF
+  - {id: mistral-7b-v0.1.Q2_K, repo: TheBloke/Mistral-7B-v0.1-GGUF, file: "*.Q2_K.gguf", type: quantization, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1}
+  - {id: mistral-7b-v0.1.Q4_K_M, repo: TheBloke/Mistral-7B-v0.1-GGUF, file: "*.Q4_K_M.gguf", type: quantization, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1}
+  - {id: mistral-7b-v0.1.Q8_0, repo: TheBloke/Mistral-7B-v0.1-GGUF, file: "*.Q8_0.gguf", type: quantization, parents: [mistral-7b-v0.1], base: mistral-7b-v0.1}
+  - {id: zephyr-beta.Q4_K_M, repo: TheBloke/zephyr-7B-beta-GGUF, file: "*.Q4_K_M.gguf", type: quantization, parents: [zephyr-beta], base: mistral-7b-v0.1}
+  - {id: openhermes-2.5.Q5_K_M, repo: TheBloke/OpenHermes-2.5-Mistral-7B-GGUF, file: "*.Q5_K_M.gguf", type: quantization, parents: [openhermes-2.5], base: mistral-7b-v0.1}
+  - {id: neuralhermes-2.5.Q4_K_M, repo: TheBloke/NeuralHermes-2.5-Mistral-7B-GGUF, file: "*.Q4_K_M.gguf", type: quantization, parents: [neuralhermes-2.5], base: mistral-7b-v0.1}
+  - {id: neural-chat-v3-1.Q4_K_M, repo: TheBloke/neural-chat-7B-v3-1-GGUF, file: "*.Q4_K_M.gguf", type: quantization, parents: [neural-chat-v3-1], base: mistral-7b-v0.1}
+  - {id: biomistral-slerp.Q4_K_M, repo: MaziyarPanahi/BioMistral-7B-SLERP-GGUF, file: "*.Q4_K_M.gguf", type: quantization, parents: [biomistral-slerp], base: mistral-7b-v0.1}
+
+  # ---------------------------------------------------------------- controles (otras familias)
+  - {id: llama-2-7b, repo: NousResearch/Llama-2-7b-hf, type: base, base: llama-2-7b,
+     note: "control negativo: mismas dimensiones de atención, otro origen"}
+  - {id: llama-2-7b.Q4_K_M, repo: TheBloke/Llama-2-7B-GGUF, file: "*.Q4_K_M.gguf", type: quantization, parents: [llama-2-7b], base: llama-2-7b}
+  - {id: quantfactory-neural-chat.Q4_K_M, repo: QuantFactory/neural-chat-7b-v3-1-GGUF, file: "*.Q4_K_M.gguf", type: quantization,
+     parents_unknown: true, base: unknown,
+     note: "repo mal etiquetado: dice cuantizar neural-chat-7b-v3-1, pero sus tensores tienen dimensión oculta 3584 (no es un Mistral-7B)"}
+  - {id: mistral-7b-v0.2, repo: mistral-community/Mistral-7B-v0.2, type: base, parents_unknown: true, base: unknown,
+     note: "negativo difícil: Mistral no documenta si v0.2 parte de v0.1"}
+  - {id: instruct-v0.2, repo: mistralai/Mistral-7B-Instruct-v0.2, type: finetune, parents: [mistral-7b-v0.2], base: unknown,
+     evidence: "Mistral: Instruct-v0.2 es un fine-tune de Mistral-7B-v0.2"}

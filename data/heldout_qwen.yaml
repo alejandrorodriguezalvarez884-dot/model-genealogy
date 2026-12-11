@@ -1,0 +1,26 @@
+# Familia de validación (Qwen2.5-0.5B). Se eligió y se evaluó DESPUÉS de fijar el método y los
+# umbrales sobre la familia Mistral; no se ha ajustado nada mirando estos resultados.
+nodes:
+  - {id: qwen2.5-0.5b, repo: Qwen/Qwen2.5-0.5B, type: base, base: qwen2.5-0.5b}
+  - {id: instruct, repo: Qwen/Qwen2.5-0.5B-Instruct, type: finetune, parents: [qwen2.5-0.5b], base: qwen2.5-0.5b, evidence: "card: base_model"}
+  - {id: coder, repo: Qwen/Qwen2.5-Coder-0.5B, type: finetune, parents: [qwen2.5-0.5b], base: qwen2.5-0.5b, evidence: "card: base_model"}
+  - {id: coder-instruct, repo: Qwen/Qwen2.5-Coder-0.5B-Instruct, type: finetune, parents: [coder], base: qwen2.5-0.5b, evidence: "card: base_model"}
+  - {id: nuextract-tiny, repo: numind/NuExtract-1.5-tiny, type: finetune, parents: [qwen2.5-0.5b], base: qwen2.5-0.5b, evidence: "card: base_model"}
+  - {id: unsloth-instruct, repo: unsloth/Qwen2.5-0.5B-Instruct, type: finetune, parents: [instruct], base: qwen2.5-0.5b, evidence: "card: base_model (resubida)"}
+  - {id: vikhr, repo: Vikhrmodels/Vikhr-Qwen-2.5-0.5b-Instruct, type: finetune, parents: [instruct], base: qwen2.5-0.5b, evidence: "card: base_model"}
+  - {id: abliterated-v3, repo: huihui-ai/Qwen2.5-0.5B-Instruct-abliterated-v3, type: finetune, parents: [instruct], base: qwen2.5-0.5b, evidence: "card: base_model"}
+  - {id: spatiallm, repo: manycore-research/SpatialLM-Qwen-0.5B, type: finetune, parents: [instruct], base: qwen2.5-0.5b, evidence: "card: base_model"}
+  - {id: slerp-base-instruct, repo: mergekit-community/mergekit-slerp-lxmmvuv, type: merge, parents: [instruct, qwen2.5-0.5b], base: qwen2.5-0.5b, evidence: "card: mergekit slerp"}
+  - {id: ties-instruct-coder, repo: MergekitCloud/mergekit-125, type: merge, parents: [instruct, coder-instruct], base: qwen2.5-0.5b, evidence: "card: mergekit ties sobre base Qwen2.5-0.5B"}
+  - {id: linear-instruct-qwen2, repo: mergekit-community/mergekit-linear-qtqmpco, type: merge, parents: [instruct, qwen2-instruct], base: unknown, evidence: "card: mergekit linear 2:1"}
+  - {id: minus2, repo: mergekit-community/Qwen2.5Minus2-0.5B-Instruct, type: merge, parents: [instruct, qwen2-instruct], base: unknown,
+     evidence: "card: task_arithmetic, 2·Instruct − Qwen2-Instruct", note: "extrapolación con peso negativo"}
+  - {id: focused-coder, repo: djuna-test-lab/QwenFocusedCoder, type: merge, parents: [coder-instruct, instruct], base: qwen2.5-0.5b,
+     evidence: "card: mergekit linear, pesos 1.0 y −0.25", note: "extrapolación con peso negativo"}
+  - {id: instruct.q4_k_m, repo: Qwen/Qwen2.5-0.5B-Instruct-GGUF, file: "*q4_k_m.gguf", type: quantization, parents: [instruct], base: qwen2.5-0.5b}
+  - {id: instruct.q8_0, repo: Qwen/Qwen2.5-0.5B-Instruct-GGUF, file: "*q8_0.gguf", type: quantization, parents: [instruct], base: qwen2.5-0.5b}
+  - {id: instruct.bartowski.Q4_K_M, repo: bartowski/Qwen2.5-0.5B-Instruct-GGUF, file: "*Q4_K_M.gguf", type: quantization, parents: [instruct], base: qwen2.5-0.5b}
+  - {id: coder-instruct.Q4_K_M, repo: bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF, file: "*Q4_K_M.gguf", type: quantization, parents: [coder-instruct], base: qwen2.5-0.5b}
+  - {id: qwen2-instruct, repo: Qwen/Qwen2-0.5B-Instruct, type: base, parents_unknown: true, base: unknown,
+     note: "generación anterior: relación con Qwen2.5 sin documentar"}
+  - {id: smollm2-360m, repo: HuggingFaceTB/SmolLM2-360M, type: base, base: smollm2-360m, note: "control negativo"}

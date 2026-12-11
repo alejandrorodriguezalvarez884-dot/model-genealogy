@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familia sintética: linaje inferido de los pesos</title>
+<style>
+:root{--surface:#fff;--plane:#f9f9f9;--ink:#191919;--ink2:#666;--grid:#e4e4e4;--ft:#257de0;--merge:#f47230;--quant:#00b894;--crit:#dc3c3d}
+@media (prefers-color-scheme:dark){:root{--surface:#191919;--plane:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;--grid:#383838;--ft:#338ced;--merge:#e76624;--quant:#00a888}}
+*{box-sizing:border-box}body{margin:0;background:var(--plane);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1500px;margin:0 auto;padding:24px}h1{font-size:20px;margin:0 0 2px}p.sub{margin:0 0 14px;color:var(--ink2)}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px;color:var(--ink2);font-size:13px}
+.key{display:inline-flex;align-items:center;gap:6px}.key svg{flex:none}
+button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:4px 10px;cursor:pointer}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:10px;padding:12px}.scroll{overflow:auto}
+.edge{fill:none;stroke-width:1.5;opacity:.75}.edge.finetune{stroke:var(--ft)}.edge.merge{stroke:var(--merge);stroke-dasharray:6 3}
+.edge.quantization{stroke:var(--quant);stroke-dasharray:1.5 3.5;stroke-linecap:round}
+.node circle,.node rect:not(.hit),.node path{stroke:var(--surface);stroke-width:2}.node.base circle{fill:var(--ink)}
+.node.finetune circle{fill:var(--ft)}.node.merge path{fill:var(--merge)}.node.quantization rect:not(.hit){fill:var(--quant)}
+.node text{fill:var(--ink);font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}.node .flag{fill:var(--crit);font-weight:600}.key .node rect{fill:var(--quant)}.node .hit{fill:transparent;stroke:none;cursor:pointer}
+.node.wrong circle,.node.wrong path,.node.wrong rect:not(.hit){stroke:var(--crit)}
+svg.dim .edge{opacity:.12}svg.dim .node{opacity:.3}svg.dim .edge.on{opacity:1;stroke-width:2.2}svg.dim .node.on{opacity:1}
+#panel h2{font-size:14px;margin:0 0 6px;word-break:break-all}#panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+#panel dt{color:var(--ink2)}#panel dd{margin:0;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--ink2);font-weight:500}[hidden]{display:none}
+</style></head><body><main>
+<h1>Familia sintética: linaje inferido de los pesos</h1><p class="sub">17 modelos · 51 MB leídos de 0 GB (26.85 %) · raíz: centroid</p>
+<div class="bar">
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge finetune"/></svg>fine-tune</span>
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge merge"/></svg>merge (varios padres)</span>
+<span class="key"><svg width="26" height="10"><line x1="0" y1="5" x2="26" y2="5" class="edge quantization"/></svg>cuantización</span>
+<span class="key"><svg width="12" height="12" class="node base"><circle cx="6" cy="6" r="5"/></svg>raíz de familia</span>
+<span class="key" style="color:var(--crit);font-weight:600">≠ card</span><span>padre inferido distinto del documentado</span>
+<button id="toggle" type="button">Ver como tabla</button></div>
+<div class="wrap"><div class="card scroll" id="graph"><svg viewBox="0 0 1253 172" width="1253" height="172" role="img" aria-label="Familia sintética: linaje inferido de los pesos">
+<path class="edge merge" data-a="ft-b" data-b="merge-slerp" d="M530.0,60.0 C649.0,60.0 649.0,60.0 768.0,60.0"/>
+<path class="edge merge" data-a="ft-a" data-b="merge-slerp" d="M30.0,60.0 C399.0,60.0 399.0,60.0 768.0,60.0"/>
+<path class="edge merge" data-a="ft-c" data-b="merge-linear3" d="M530.0,86.0 C649.0,86.0 649.0,86.0 768.0,86.0"/>
+<path class="edge merge" data-a="ft-a" data-b="merge-linear3" d="M30.0,60.0 C399.0,60.0 399.0,86.0 768.0,86.0"/>
+<path class="edge merge" data-a="ft-b" data-b="merge-linear3" d="M530.0,60.0 C649.0,60.0 649.0,86.0 768.0,86.0"/>
+<path class="edge merge" data-a="ft-b" data-b="merge-ties" d="M530.0,60.0 C649.0,60.0 649.0,112.0 768.0,112.0"/>
+<path class="edge merge" data-a="ft-c" data-b="merge-ties" d="M530.0,86.0 C649.0,86.0 649.0,112.0 768.0,112.0"/>
+<path class="edge merge" data-a="ft-a" data-b="merge-dare" d="M30.0,60.0 C274.0,60.0 274.0,138.0 518.0,138.0"/>
+<path class="edge merge" data-a="ft-a2" data-b="merge-dare" d="M280.0,99.0 C399.0,99.0 399.0,138.0 518.0,138.0"/>
+<path class="edge finetune" data-a="ft-a" data-b="ft-a2" d="M30.0,60.0 C149.0,60.0 149.0,99.0 268.0,99.0"/>
+<path class="edge finetune" data-a="ft-a" data-b="base" d="M30.0,60.0 C149.0,60.0 149.0,47.0 268.0,47.0"/>
+<path class="edge finetune" data-a="merge-slerp" data-b="ft-of-merge" d="M780.0,60.0 C899.0,60.0 899.0,73.0 1018.0,73.0"/>
+<path class="edge finetune" data-a="base" data-b="lora-d" d="M280.0,47.0 C399.0,47.0 399.0,112.0 518.0,112.0"/>
+<path class="edge finetune" data-a="base" data-b="ft-c" d="M280.0,47.0 C399.0,47.0 399.0,86.0 518.0,86.0"/>
+<path class="edge finetune" data-a="base" data-b="ft-b" d="M280.0,47.0 C399.0,47.0 399.0,60.0 518.0,60.0"/>
+<path class="edge quantization" data-a="base" data-b="base.Q8_0" d="M280.0,47.0 C399.0,47.0 399.0,34.0 518.0,34.0"/>
+<path class="edge quantization" data-a="ft-a" data-b="ft-a.Q4_0" d="M30.0,60.0 C149.0,60.0 149.0,73.0 268.0,73.0"/>
+<path class="edge quantization" data-a="merge-slerp" data-b="merge-slerp.Q8_0" d="M780.0,60.0 C899.0,60.0 899.0,99.0 1018.0,99.0"/>
+<path class="edge finetune" data-a="other" data-b="other-ft" d="M30.0,86.0 C149.0,86.0 149.0,125.0 268.0,125.0"/>
+<g class="node finetune" data-id="base" tabindex="0"><circle cx="274.0" cy="47.0" r="5"/><text x="285.0" y="51.0">base<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="34.0" width="205" height="26"/></g>
+<g class="node base wrong" data-id="ft-a" tabindex="0"><circle cx="24.0" cy="60.0" r="6"/><text x="35.0" y="64.0">ft-a<tspan class="flag"> ≠ card</tspan></text><rect class="hit" x="14.0" y="47.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="ft-b" tabindex="0"><circle cx="524.0" cy="60.0" r="5"/><text x="535.0" y="64.0">ft-b<tspan class="flag"></tspan></text><rect class="hit" x="514.0" y="47.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="ft-c" tabindex="0"><circle cx="524.0" cy="86.0" r="5"/><text x="535.0" y="90.0">ft-c<tspan class="flag"></tspan></text><rect class="hit" x="514.0" y="73.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="ft-a2" tabindex="0"><circle cx="274.0" cy="99.0" r="5"/><text x="285.0" y="103.0">ft-a2<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="86.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="lora-d" tabindex="0"><circle cx="524.0" cy="112.0" r="5"/><text x="535.0" y="116.0">lora-d<tspan class="flag"></tspan></text><rect class="hit" x="514.0" y="99.0" width="205" height="26"/></g>
+<g class="node merge" data-id="merge-slerp" tabindex="0"><path d="M774.0,53.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="785.0" y="64.0">merge-slerp<tspan class="flag"></tspan></text><rect class="hit" x="764.0" y="47.0" width="205" height="26"/></g>
+<g class="node merge" data-id="merge-linear3" tabindex="0"><path d="M774.0,79.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="785.0" y="90.0">merge-linear3<tspan class="flag"></tspan></text><rect class="hit" x="764.0" y="73.0" width="205" height="26"/></g>
+<g class="node merge" data-id="merge-ties" tabindex="0"><path d="M774.0,105.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="785.0" y="116.0">merge-ties<tspan class="flag"></tspan></text><rect class="hit" x="764.0" y="99.0" width="205" height="26"/></g>
+<g class="node merge" data-id="merge-dare" tabindex="0"><path d="M524.0,131.5 l6.5,6.5 -6.5,6.5 -6.5,-6.5z"/><text x="535.0" y="142.0">merge-dare<tspan class="flag"></tspan></text><rect class="hit" x="514.0" y="125.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="ft-of-merge" tabindex="0"><circle cx="1024.0" cy="73.0" r="5"/><text x="1035.0" y="77.0">ft-of-merge<tspan class="flag"></tspan></text><rect class="hit" x="1014.0" y="60.0" width="205" height="26"/></g>
+<g class="node quantization" data-id="base.Q8_0" tabindex="0"><rect x="519.0" y="29.0" width="10" height="10" rx="2"/><text x="535.0" y="38.0">base.Q8_0<tspan class="flag"></tspan></text><rect class="hit" x="514.0" y="21.0" width="205" height="26"/></g>
+<g class="node quantization" data-id="ft-a.Q4_0" tabindex="0"><rect x="269.0" y="68.0" width="10" height="10" rx="2"/><text x="285.0" y="77.0">ft-a.Q4_0<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="60.0" width="205" height="26"/></g>
+<g class="node quantization" data-id="merge-slerp.Q8_0" tabindex="0"><rect x="1019.0" y="94.0" width="10" height="10" rx="2"/><text x="1035.0" y="103.0">merge-slerp.Q8_0<tspan class="flag"></tspan></text><rect class="hit" x="1014.0" y="86.0" width="205" height="26"/></g>
+<g class="node base" data-id="other" tabindex="0"><circle cx="24.0" cy="86.0" r="6"/><text x="35.0" y="90.0">other<tspan class="flag"></tspan></text><rect class="hit" x="14.0" y="73.0" width="205" height="26"/></g>
+<g class="node finetune" data-id="other-ft" tabindex="0"><circle cx="274.0" cy="125.0" r="5"/><text x="285.0" y="129.0">other-ft<tspan class="flag"></tspan></text><rect class="hit" x="264.0" y="112.0" width="205" height="26"/></g>
+<g class="node base" data-id="ft-b-permuted" tabindex="0"><circle cx="24.0" cy="112.0" r="6"/><text x="35.0" y="116.0">ft-b-permuted<tspan class="flag"></tspan></text><rect class="hit" x="14.0" y="99.0" width="205" height="26"/></g>
+</svg></div>
+<aside class="card" id="panel"><h2>Pasa el cursor por un modelo</h2><dl></dl></aside></div>
+<div class="card scroll" id="table" hidden><table><thead><tr><th>Modelo</th><th>Tipo</th><th>Padres inferidos</th><th>Distancia</th><th>Padres documentados</th><th>Avisos</th></tr></thead><tbody>
+<tr><td>base</td><td>fine-tune</td><td>ft-a</td><td>0.05</td><td>—</td><td></td></tr>
+<tr><td>ft-a</td><td>raíz</td><td>—</td><td>—</td><td>base ✗</td><td></td></tr>
+<tr><td>ft-b</td><td>fine-tune</td><td>base</td><td>0.0801</td><td>base</td><td></td></tr>
+<tr><td>ft-c</td><td>fine-tune</td><td>base</td><td>0.0301</td><td>base</td><td></td></tr>
+<tr><td>ft-a2</td><td>fine-tune</td><td>ft-a</td><td>0.0401</td><td>ft-a</td><td></td></tr>
+<tr><td>lora-d</td><td>fine-tune</td><td>base</td><td>0.0</td><td>base</td><td></td></tr>
+<tr><td>merge-slerp</td><td>merge</td><td>ft-a, ft-b</td><td>0.0476, 0.0477</td><td>ft-a, ft-b</td><td></td></tr>
+<tr><td>merge-linear3</td><td>merge</td><td>ft-a, ft-b, ft-c</td><td>0.0374, 0.0439, 0.0568</td><td>ft-a, ft-b, ft-c</td><td></td></tr>
+<tr><td>merge-ties</td><td>merge</td><td>ft-b, ft-c</td><td>0.0434, 0.0462</td><td>ft-b, ft-c</td><td></td></tr>
+<tr><td>merge-dare</td><td>merge</td><td>ft-a, ft-a2</td><td>0.0282, 0.0284</td><td>ft-a, ft-a2</td><td></td></tr>
+<tr><td>ft-of-merge</td><td>fine-tune</td><td>merge-slerp</td><td>0.015</td><td>merge-slerp</td><td></td></tr>
+<tr><td>base.Q8_0</td><td>cuantización</td><td>base</td><td>0.0067</td><td>base</td><td></td></tr>
+<tr><td>ft-a.Q4_0</td><td>cuantización</td><td>ft-a</td><td>0.107</td><td>ft-a</td><td></td></tr>
+<tr><td>merge-slerp.Q8_0</td><td>cuantización</td><td>merge-slerp</td><td>0.0068</td><td>merge-slerp</td><td></td></tr>
+<tr><td>other</td><td>raíz</td><td>—</td><td>—</td><td>—</td><td></td></tr>
+<tr><td>other-ft</td><td>fine-tune</td><td>other</td><td>0.0499</td><td>other</td><td></td></tr>
+<tr><td>ft-b-permuted</td><td>raíz</td><td>—</td><td>—</td><td>—</td><td>posible permutación u ofuscación de la familia de ft-a2</td></tr>
+</tbody></table></div>
+</main><script>
+const info={"base": {"tipo": "fine-tune", "padres": ["ft-a"], "repo": "local:base", "distancia": [0.05], "detalle": {"lowrank_energy": 0.427, "frac_equal": 0.004, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": [], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "ft-a": {"tipo": "raíz", "padres": [], "repo": "local:ft-a", "distancia": [], "detalle": {}, "avisos": [], "documentado": ["base"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "ft-b": {"tipo": "fine-tune", "padres": ["base"], "repo": "local:ft-b", "distancia": [0.0801], "detalle": {"lowrank_energy": 0.427, "frac_equal": 0.003, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["base"], "nota": null, "leído": "4.6 MB de 0.02 GB"}, "ft-c": {"tipo": "fine-tune", "padres": ["base"], "repo": "local:ft-c", "distancia": [0.0301], "detalle": {"lowrank_energy": 0.427, "frac_equal": 0.007, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["base"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "ft-a2": {"tipo": "fine-tune", "padres": ["ft-a"], "repo": "local:ft-a2", "distancia": [0.0401], "detalle": {"lowrank_energy": 0.425, "frac_equal": 0.005, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["ft-a"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "lora-d": {"tipo": "fine-tune", "padres": ["base"], "repo": "local:lora-d", "distancia": [0.0], "detalle": {"lowrank_energy": 1.0, "frac_equal": 0.725, "frac_tensors_copied": 0.724, "lora_like": true}, "avisos": [], "documentado": ["base"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "merge-slerp": {"tipo": "merge", "padres": ["ft-a", "ft-b"], "repo": "local:merge-slerp", "distancia": [0.0476, 0.0477], "detalle": {"method": "linear", "between": -1.0, "mask": 1.002, "residual": 0.008, "weights": [0.5, 0.5], "t_spread": 0.2384}, "avisos": [], "documentado": ["ft-a", "ft-b"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "merge-linear3": {"tipo": "merge", "padres": ["ft-a", "ft-b", "ft-c"], "repo": "local:merge-linear3", "distancia": [0.0374, 0.0439, 0.0568], "detalle": {"method": "linear", "between": -0.843, "mask": 1.0, "residual": 0.006, "weights": [0.333, 0.333, 0.333], "t_spread": 0.0011, "residual_best_pair": 0.356}, "avisos": [], "documentado": ["ft-a", "ft-b", "ft-c"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "merge-ties": {"tipo": "merge", "padres": ["ft-b", "ft-c"], "repo": "local:merge-ties", "distancia": [0.0434, 0.0462], "detalle": {"method": "linear", "between": -0.822, "mask": 1.0, "residual": 0.308, "weights": [0.517, 0.483], "t_spread": 0.0014}, "avisos": [], "documentado": ["ft-b", "ft-c"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "merge-dare": {"tipo": "merge", "padres": ["ft-a", "ft-a2"], "repo": "local:merge-dare", "distancia": [0.0282, 0.0284], "detalle": {"method": "mask", "between": 0.0, "mask": 0.0, "residual": 0.71, "weights": [0.502, 0.498], "t_spread": 0.0078}, "avisos": [], "documentado": ["ft-a", "ft-a2"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "ft-of-merge": {"tipo": "fine-tune", "padres": ["merge-slerp"], "repo": "local:ft-of-merge", "distancia": [0.015], "detalle": {"lowrank_energy": 0.427, "frac_equal": 0.014, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["merge-slerp"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "base.Q8_0": {"tipo": "cuantización", "padres": ["base"], "repo": "local:base.Q8_0", "distancia": [0.0067], "detalle": {"quant_types": ["Q8_0"]}, "avisos": [], "documentado": ["base"], "nota": null, "leído": "5.3 MB de 0.01 GB"}, "ft-a.Q4_0": {"tipo": "cuantización", "padres": ["ft-a"], "repo": "local:ft-a.Q4_0", "distancia": [0.107], "detalle": {"quant_types": ["Q4_0"]}, "avisos": [], "documentado": ["ft-a"], "nota": null, "leído": "3.9 MB de 0.00 GB"}, "merge-slerp.Q8_0": {"tipo": "cuantización", "padres": ["merge-slerp"], "repo": "local:merge-slerp.Q8_0", "distancia": [0.0068], "detalle": {"quant_types": ["Q8_0"]}, "avisos": [], "documentado": ["merge-slerp"], "nota": null, "leído": "5.3 MB de 0.01 GB"}, "other": {"tipo": "raíz", "padres": [], "repo": "local:other", "distancia": [], "detalle": {}, "avisos": [], "documentado": [], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "other-ft": {"tipo": "fine-tune", "padres": ["other"], "repo": "local:other-ft", "distancia": [0.0499], "detalle": {"lowrank_energy": 0.428, "frac_equal": 0.004, "frac_tensors_copied": 0.0, "lora_like": false}, "avisos": [], "documentado": ["other"], "nota": null, "leído": "2.4 MB de 0.01 GB"}, "ft-b-permuted": {"tipo": "raíz", "padres": [], "repo": "local:ft-b-permuted", "distancia": [], "detalle": {}, "avisos": ["posible permutación u ofuscación de la familia de ft-a2"], "documentado": [], "nota": "filas permutadas: no se puede enlazar, debe quedar marcado", "leído": "2.4 MB de 0.01 GB"}},svg=document.querySelector('#graph svg'),panel=document.getElementById('panel');
+const fmt=v=>Array.isArray(v)?(v.length?v.join(', '):'—'):(v&&typeof v==='object'?Object.entries(v).map(([k,x])=>k+': '+(Array.isArray(x)?x.join(' / '):x)).join(' · '):(v??'—'));
+function show(id){const i=info[id];panel.querySelector('h2').textContent=id;const dl=panel.querySelector('dl');dl.textContent='';
+ for(const[k,v]of Object.entries(i)){if(v==null||(Array.isArray(v)&&!v.length&&k!=='padres')||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length))continue;
+  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=fmt(v);dl.append(dt,dd)}
+ svg.classList.add('dim');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const keep=new Set([id]);
+ svg.querySelectorAll('.edge').forEach(e=>{if(e.dataset.a===id||e.dataset.b===id){e.classList.add('on');keep.add(e.dataset.a);keep.add(e.dataset.b)}});
+ svg.querySelectorAll('.node').forEach(n=>{if(keep.has(n.dataset.id))n.classList.add('on')})}
+svg.querySelectorAll('.node').forEach(n=>{n.addEventListener('mouseenter',()=>show(n.dataset.id));n.addEventListener('focus',()=>show(n.dataset.id));n.addEventListener('click',()=>show(n.dataset.id))});
+svg.addEventListener('mouseleave',()=>svg.classList.remove('dim'));
+document.getElementById('toggle').onclick=e=>{const t=document.getElementById('table'),g=document.querySelector('.wrap');t.hidden=!t.hidden;g.hidden=!t.hidden;e.target.textContent=t.hidden?'Ver como tabla':'Ver como grafo'};
+</script></body></html>
